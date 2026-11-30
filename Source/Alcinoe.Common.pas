@@ -948,6 +948,7 @@ Type
     Latitude: Double;
     Longitude: Double;
     class function Create(const ALatitude: Double; const ALongitude: Double): TALLatLng; static; inline;
+    function IsValid: Boolean;
   end;
 
 function ALIsValidLatlng(const ALatitude, ALongitude: Double): Boolean;
@@ -3873,6 +3874,12 @@ class function TALLatLng.Create(const ALatitude: Double; const ALongitude: Doubl
 begin
   Result.Latitude := ALatitude;
   Result.Longitude := ALongitude;
+end;
+
+{**********************************}
+function TALLatLng.IsValid: Boolean;
+begin
+  Result := ALIsvalidLatlng(Latitude, Longitude);
 end;
 
 {*********************************************************************}

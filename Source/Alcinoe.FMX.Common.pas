@@ -1065,6 +1065,7 @@ function  ALGetDeviceID: String;
 function  ALCreateResourceStream(const AResourceName: String): TResourceStream;
 function  ALGetResourceFilename(const AResourceName: String): String;
 function  ALTranslate(const AText: string): string;
+function  ALGetActiveOrMainForm: TCommonCustomForm;
 Procedure ALMakeBufDrawables(const AControl: TControl; const AEnsureDoubleBuffered: Boolean = True);
 procedure ALDisableControls(const AParent: TControl; var ADisabledControls: TArray<TControl>);
 procedure ALReenableControls(var ADisabledControls: TArray<TControl>);
@@ -6336,6 +6337,13 @@ begin
   Result := translate(AText);
 end;
 
+{************************************************}
+function ALGetActiveOrMainForm: TCommonCustomForm;
+begin
+  Result := Screen.ActiveForm;
+  if Result = nil then Result := Application.MainForm;
+end;
+
 {**************************************************************************************************}
 Procedure ALMakeBufDrawables(const AControl: TControl; const AEnsureDoubleBuffered: Boolean = True);
 begin
@@ -6626,8 +6634,7 @@ begin
   AStatusBarUseLightIcons{DarkMode} := (LVisibility and TJView.JavaClass.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) = 0;
   ANavigationBarUseLightIcons{DarkMode} := (LVisibility and TJView.JavaClass.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR) = 0;
   {$ELSE}
-  Var LForm := Screen.ActiveForm;
-  if LForm = nil then LForm := Application.MainForm;
+  Var LForm := ALGetActiveOrMainForm;
   if LForm <> nil then begin
     AStatusBarColor := LForm.SystemStatusBar.BackgroundColor;
     ANavigationBarColor := TAlphaColors.Null;
@@ -6736,8 +6743,7 @@ begin
   end;
   {$ELSE}
   if AStatusBarColor <> TAlphaColors.Null then begin
-    Var LForm := Screen.ActiveForm;
-    if LForm = nil then LForm := Application.MainForm;
+    Var LForm := ALGetActiveOrMainForm;
     if LForm <> nil then LForm.SystemStatusBar.BackgroundColor := AStatusBarColor;
     {$IF defined(IOS)}
     ALSetStatusBarUseLightIcons(AStatusBarUseLightIcons);
@@ -7212,8 +7218,7 @@ end;
 {***********************************}
 function ALGetSafeAreaInsets: TRectF;
 begin
-  var LForm := Screen.ActiveForm;
-  if LForm = nil then LForm := Application.MainForm;
+  var LForm := ALGetActiveOrMainForm;
   if LForm = nil then Raise Exception.Create('Error 4BCA940A-A899-48F3-B37B-B30049284723');
   var LSafeAreaService: IFMXWindowSafeAreaService;
   if TPlatformServices.Current.SupportsPlatformService(IFMXWindowSafeAreaService, LSafeAreaService) then

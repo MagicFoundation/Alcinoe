@@ -233,10 +233,6 @@ end;
 procedure TALAndroidNativeView.UpdateParent;
 begin
 
-  {$IF defined(DEBUG)}
-  ALLog(Classname + '.UpdateParent');
-  {$ENDIF}
-
   // Example:
   //
   // FormView
@@ -269,6 +265,10 @@ begin
       (LParentGroup <> nil) and
       (TJNIResolver.IsSameObject(LCurrentParent, LParentGroup))) then exit;
 
+  {$IF defined(DEBUG)}
+  ALLog(Classname + '.UpdateParent');
+  {$ENDIF}
+
   if LCurrentParent <> nil then
     TJViewGroup.Wrap(LCurrentParent).removeView(Layout);
 
@@ -285,60 +285,62 @@ end;
 {*****************************************}
 procedure TALAndroidNativeView.UpdateFrame;
 begin
-  {$IF defined(DEBUG)}
-  //ALLog(Classname + '.UpdateFrame');
-  {$ENDIF}
-  var LAbsoluteRect := GetAbsoluteRect;
-  var LParentControl := Control.ParentControl;
-  while LParentControl <> nil do begin
-    if LParentControl is TALNativeControl then begin
-      if not TALNativeControl(LParentControl).HasNativeView then exit;
-      var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
-      LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
-      break;
+  If Visible then begin
+    {$IF defined(DEBUG)}
+    //ALLog(Classname + '.UpdateFrame');
+    {$ENDIF}
+    var LAbsoluteRect := GetAbsoluteRect;
+    var LParentControl := Control.ParentControl;
+    while LParentControl <> nil do begin
+      if LParentControl is TALNativeControl then begin
+        if not TALNativeControl(LParentControl).HasNativeView then exit;
+        var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
+        LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
+        break;
+      end;
+      LParentControl := LParentControl.ParentControl;
     end;
-    LParentControl := LParentControl.ParentControl;
+    var R := TRectF.Create(
+               LAbsoluteRect.Left * ALGetScreenScale,
+               LAbsoluteRect.Top * ALGetScreenScale,
+               LAbsoluteRect.Right * ALGetScreenScale,
+               LAbsoluteRect.Bottom * ALGetScreenScale).Round;
+    if Layout.getLayoutParams = nil then exit;
+    var LParam := TJRelativeLayout_LayoutParams.Wrap(Layout.getLayoutParams);
+    // RelativeLayout clamps the measured size of a child to the space available
+    // in the parent: Min(LParam.width, ParentWidth - leftMargin - rightMargin)
+    // (same for the height). The position is applied with setX/setY (translation),
+    // not with margins, so a native view larger than its parent (for example a
+    // TALFMXOverNativeContainer whose bounds include a large shadow, or any view
+    // bigger than the form or than a parent TALMapLibre) would be measured
+    // smaller than requested. The ImageView would still draw the full bitmap
+    // (clipChildren is False), but its hit-test area would be the clamped size,
+    // so touches would never reach it. A negative right/bottom margin as large as
+    // the view itself guarantees that the available space is never smaller than
+    // the requested size, and it has no effect on the position.
+    if (R.Width <> LParam.width) or (R.Height <> LParam.height) or
+       (LParam.rightMargin <> -R.Width) or (LParam.bottomMargin <> -R.Height) then begin
+      LParam.width := R.Width;
+      LParam.height := R.Height;
+      LParam.rightMargin := -R.Width;
+      LParam.bottomMargin := -R.Height;
+      Layout.setLayoutParams(LParam);
+    end;
+    if Layout.getX <> R.Left then
+      Layout.setX(R.Left);
+    if Layout.getY <> R.Top then
+      Layout.setY(R.Top);
+    // In theory, setLayoutParams already triggers a layout pass, and setX/setY only affect the
+    // visual position (translation) without requiring a new layout. However, in practice, when
+    // the native view is initially positioned outside the visible screen area, it may remain
+    // non-rendered even after being moved back into the visible area using setX/setY alone.
+    // Forcing a requestLayout when the view enters the visible region ensures that the Android
+    // view hierarchy performs a proper layout pass, after which the view behaves normally.
+    // This appears to be related to how the FMX host integrates native views rather than a
+    // standard Android behavior.
+    if not Layout.isInLayout then
+      Layout.requestLayout;
   end;
-  var R := TRectF.Create(
-             LAbsoluteRect.Left * ALGetScreenScale,
-             LAbsoluteRect.Top * ALGetScreenScale,
-             LAbsoluteRect.Right * ALGetScreenScale,
-             LAbsoluteRect.Bottom * ALGetScreenScale).Round;
-  if Layout.getLayoutParams = nil then exit;
-  var LParam := TJRelativeLayout_LayoutParams.Wrap(Layout.getLayoutParams);
-  // RelativeLayout clamps the measured size of a child to the space available
-  // in the parent: Min(LParam.width, ParentWidth - leftMargin - rightMargin)
-  // (same for the height). The position is applied with setX/setY (translation),
-  // not with margins, so a native view larger than its parent (for example a
-  // TALFMXOverNativeContainer whose bounds include a large shadow, or any view
-  // bigger than the form or than a parent TALMapLibre) would be measured
-  // smaller than requested. The ImageView would still draw the full bitmap
-  // (clipChildren is False), but its hit-test area would be the clamped size,
-  // so touches would never reach it. A negative right/bottom margin as large as
-  // the view itself guarantees that the available space is never smaller than
-  // the requested size, and it has no effect on the position.
-  if (R.Width <> LParam.width) or (R.Height <> LParam.height) or
-     (LParam.rightMargin <> -R.Width) or (LParam.bottomMargin <> -R.Height) then begin
-    LParam.width := R.Width;
-    LParam.height := R.Height;
-    LParam.rightMargin := -R.Width;
-    LParam.bottomMargin := -R.Height;
-    Layout.setLayoutParams(LParam);
-  end;
-  if Layout.getX <> R.Left then
-    Layout.setX(R.Left);
-  if Layout.getY <> R.Top then
-    Layout.setY(R.Top);
-  // In theory, setLayoutParams already triggers a layout pass, and setX/setY only affect the
-  // visual position (translation) without requiring a new layout. However, in practice, when
-  // the native view is initially positioned outside the visible screen area, it may remain
-  // non-rendered even after being moved back into the visible area using setX/setY alone.
-  // Forcing a requestLayout when the view enters the visible region ensures that the Android
-  // view hierarchy performs a proper layout pass, after which the view behaves normally.
-  // This appears to be related to how the FMX host integrates native views rather than a
-  // standard Android behavior.
-  if not Layout.isInLayout then
-    Layout.requestLayout;
 end;
 
 {******************************************}
@@ -416,6 +418,7 @@ end;
 {**************************************************************}
 procedure TALAndroidNativeView.SetVisible(const Value: Boolean);
 begin
+  var LNeedUpdateFrame := Value and (FVisible <> Value);
   FVisible := Value;
   if not Visible or not Control.ParentedVisible then
     Layout.setVisibility(TJView.JavaClass.INVISIBLE)
@@ -429,6 +432,8 @@ begin
   // the EditView becomes visible again.
   if FVisible and (not Layout.isInLayout) then
     Layout.requestLayout;
+  if LNeedUpdateFrame then
+    UpdateFrame;
 end;
 
 {**************************************************************}

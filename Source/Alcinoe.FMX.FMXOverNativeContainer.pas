@@ -288,6 +288,9 @@ uses
   Alcinoe.FMX.Graphics,
   Alcinoe.FMX.Common;
 
+type
+  TControlProtectedAccess = class(TControl);
+
 {***************************************************************}
 constructor TALFMXOverNativeContainer.Create(AOwner: TComponent);
 begin
@@ -409,10 +412,15 @@ begin
             (FBitmap.Height <> LBitmapHeight) then FBitmap.SetSize(LBitmapWidth, LBitmapHeight);
 
     FBitmap.BitmapScale := ALGetScreenScale;
-    FBitmap.Clear(TAlphaColors.Null);
 
     if not FBitmap.Canvas.BeginScene then exit;
     try
+      // Do not use FBitmap.Clear here: TBitmap.Clear maps the bitmap with
+      // TMapAccess.ReadWrite, which on a GPU canvas reads the whole texture
+      // back from the GPU, fills it on the CPU and uploads it again. On some
+      // Android GPUs this takes hundreds of milliseconds for a large container.
+      // Canvas.Clear is a plain GPU clear.
+      FBitmap.Canvas.Clear(TAlphaColors.Null);
       PaintTo(FBitmap.Canvas, TRectF.Create(-LBoundsRect.Left, -LBoundsRect.Top, -LBoundsRect.Left + Width, -LBoundsRect.Top + Height));
     finally
       FBitmap.Canvas.EndScene;
@@ -446,10 +454,11 @@ begin
 
   if event.getActionMasked = TJMotionEvent.JavaClass.ACTION_DOWN then begin
     var LNativeViewBoundsRect := TALFMXOverNativeContainer(FNativeView.Control).GetNativeViewBoundsRect;
-    if not FNativeView.Control.PointInObjectLocal(
-             (event.getX / ALGetScreenScale) + LNativeViewBoundsRect.Left,
-             (event.getY / ALGetScreenScale) + LNativeViewBoundsRect.Top) then
-      exit(False);
+    var LLocalPoint := TPointF.Create(
+                         (event.getX / ALGetScreenScale) + LNativeViewBoundsRect.Left,
+                         (event.getY / ALGetScreenScale) + LNativeViewBoundsRect.Top);
+    var LAbsolutePoint := FNativeView.Control.LocalToScreen(LLocalPoint);
+    if TControlProtectedAccess(FNativeView.Control).ObjectAtPoint(LAbsolutePoint) = nil then exit(False);
   end;
 
   var LHandle := WindowHandleToPlatform(FNativeView.Control.Form.Handle);
@@ -481,9 +490,10 @@ constructor TALAndroidFMXOverNativeView.Create;
 begin
   inherited; // This will call CreateView
   // TALAndroidNativeView.Create makes the view clickable. When onTouch returns
-  // False (ACTION_DOWN in the shadow area), Android then calls View.onTouchEvent,
-  // and a clickable view consumes the event, so it would never reach the views
-  // behind (e.g. the map). The view must therefore not be clickable.
+  // False (ACTION_DOWN outside any interactive FMX control), Android then calls
+  // View.onTouchEvent. A clickable view would consume the event, preventing it
+  // from reaching the underlying native views (e.g. the map).
+  // The view must therefore not be clickable.
   View.setClickable(False);
   View.setLongClickable(False);
   FBitmap := nil;
@@ -572,7 +582,10 @@ begin
   Result := nil;
   if Control.Form = nil then exit;
   var LNativeViewBoundsRect := TALFMXOverNativeContainer(Control).GetNativeViewBoundsRect;
-  if Control.PointInObjectLocal(point.x + LNativeViewBoundsRect.Left, point.y + LNativeViewBoundsRect.Top) then
+  var LLocalPoint := TPointF.Create(
+                       point.x + LNativeViewBoundsRect.Left,
+                       point.y + LNativeViewBoundsRect.Top);
+  if TControlProtectedAccess(Control).ObjectAtPoint(Control.LocalToScreen(LLocalPoint)) <> nil then
     Result := GetFormView;
 end;
 
@@ -647,9 +660,10 @@ begin
   // NSView coordinates are bottom-left based (the view is not flipped) and
   // relative to the native view frame, which includes the shadow.
   var LNativeViewBoundsRect := TALFMXOverNativeContainer(Control).GetNativeViewBoundsRect;
-  var LX: Single := LLocalPoint.x + LNativeViewBoundsRect.Left;
-  var LY: Single := (LBounds.size.height - LLocalPoint.y) + LNativeViewBoundsRect.Top;
-  if Control.PointInObjectLocal(LX, LY) then
+  var LPoint := TPointF.Create(
+                  LLocalPoint.x + LNativeViewBoundsRect.Left,
+                  (LBounds.size.height - LLocalPoint.y) + LNativeViewBoundsRect.Top);
+  if TControlProtectedAccess(Control).ObjectAtPoint(Control.LocalToScreen(LPoint)) <> nil then
     Result := GetFormView;
 end;
 

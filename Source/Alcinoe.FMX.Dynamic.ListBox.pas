@@ -769,7 +769,6 @@ type
     procedure AncestorVisibleChanged(const Visible: Boolean); override;
     procedure DoResized; override;
     procedure Paint; override;
-    property HasActiveScrollEngines: Boolean read GetHasActiveScrollEngines;
     procedure ShowErrorMessageBanner(const AErrorCode: String);
   public
     constructor Create(AOwner: TComponent); override;
@@ -794,6 +793,7 @@ type
     property InitialInt64ItemID: Int64 read FInitialInt64ItemID write FInitialInt64ItemID;
     property InitialTextItemID: String read FInitialTextItemID write FInitialTextItemID;
     property MainView: TView read FMainView write SetMainView;
+    property HasActiveScrollEngines: Boolean read GetHasActiveScrollEngines;
   published
     //property Action;
     property Align;

@@ -13,14 +13,23 @@ uses
   Androidapi.JNI.Java.Net,
   Androidapi.JNI.JavaTypes,
   Androidapi.JNI.Widget,
+  Androidapi.JNI.Location,
   Androidapi.JNIBridge;
 
 type
 
-  {**********************}
+  {***********************}
+  JBaseGesture = interface;
+  JMultiFingerGesture = interface;
+  JProgressiveGesture = interface;
+  JMoveGestureDetector = interface;
+  JRotateGestureDetector = interface;
+  JStandardScaleGestureDetector = interface;
+  JShoveGestureDetector = interface;
   JUiSettings = interface;
   JFeature = interface;
   JCameraPosition = interface;
+  JCameraPosition_Builder = interface;
   JVisibleRegion = interface;
   JProjection = interface;
   JExpression = interface;
@@ -47,20 +56,163 @@ type
   JStyle_Builder = interface;
   JCameraUpdate = interface;
   JCameraUpdateFactory = interface;
+  JCameraMode = interface;
+  JRenderMode = interface;
+  JLocationComponent = interface;
+  JLocationComponentActivationOptions = interface;
+  JLocationComponentActivationOptions_Builder = interface;
   JMapLibre = interface;
   JMapLibreMap = interface;
   JMapLibreMap_OnCameraMoveStartedListener = interface;
   JMapLibreMap_OnCameraMoveListener = interface;
   JMapLibreMap_OnCameraMoveCanceledListener = interface;
   JMapLibreMap_OnCameraIdleListener = interface;
+  JMapLibreMap_OnFlingListener = interface;
   JMapLibreMap_OnMapClickListener = interface;
+  JMapLibreMap_OnMapLongClickListener = interface;
+  JMapLibreMap_OnMoveListener = interface;
+  JMapLibreMap_OnRotateListener = interface;
+  JMapLibreMap_OnScaleListener = interface;
+  JMapLibreMap_OnShoveListener = interface;
   JMapLibreMapOptions = interface;
   JMapView = interface;
   JMapView_OnCameraWillChangeListener = interface;
   JMapView_OnCameraIsChangingListener = interface;
   JMapView_OnCameraDidChangeListener = interface;
+  JMapView_OnDidFailLoadingMapListener = interface;
   JMapView_OnDidFinishLoadingStyleListener = interface;
+  JMapView_OnDidFinishRenderingMapListener = interface;
+  JMapView_OnDidBecomeIdleListener = interface;
   JOnMapReadyCallback = interface;
+
+  {*****************************************}
+  JBaseGestureClass = interface(JObjectClass)
+    ['{E29CC60F-7CDF-4EAA-8C02-17086F2F8CBC}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JBaseGesture; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/BaseGesture')]
+  JBaseGesture = interface(JObject)
+    ['{5E1CDEB5-4892-40B2-B402-8132BBA1C03D}']
+    //function getCurrentEvent: JMotionEvent; cdecl;
+    //function getGestureDuration: Int64; cdecl;
+    //function getPreviousEvent: JMotionEvent; cdecl;
+    //function isEnabled: Boolean; cdecl;
+    //procedure setEnabled(b: Boolean); cdecl;
+  end;
+  TJBaseGesture = class(TJavaGenericImport<JBaseGestureClass, JBaseGesture>) end;
+
+  {*****************************************************}
+  JMultiFingerGestureClass = interface(JBaseGestureClass)
+    ['{36B509D1-DF01-4697-A0F4-0600A48E6B5A}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JMultiFingerGesture; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/MultiFingerGesture')]
+  JMultiFingerGesture = interface(JBaseGesture)
+    ['{3EB54F89-276E-4EB6-9CEF-A07FDBC15972}']
+    //function getCurrentSpan(i: Integer; i1: Integer): Single; cdecl;
+    //function getCurrentSpanX(i: Integer; i1: Integer): Single; cdecl;
+    //function getCurrentSpanY(i: Integer; i1: Integer): Single; cdecl;
+    //function getFocalPoint: JPointF; cdecl;
+    //function getPointersCount: Integer; cdecl;
+    //function getPreviousSpan(i: Integer; i1: Integer): Single; cdecl;
+    //function getPreviousSpanX(i: Integer; i1: Integer): Single; cdecl;
+    //function getPreviousSpanY(i: Integer; i1: Integer): Single; cdecl;
+    //function getSpanThreshold: Single; cdecl;
+    //procedure setSpanThreshold(f: Single); cdecl;
+    //procedure setSpanThresholdResource(i: Integer); cdecl;
+  end;
+  TJMultiFingerGesture = class(TJavaGenericImport<JMultiFingerGestureClass, JMultiFingerGesture>) end;
+
+  {************************************************************}
+  JProgressiveGestureClass = interface(JMultiFingerGestureClass)
+    ['{8E57F84A-8E54-4025-9073-435BA89584F6}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JProgressiveGesture; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/ProgressiveGesture')]
+  JProgressiveGesture = interface(JMultiFingerGesture)
+    ['{44E20C70-B98B-4462-BB76-E3C552DF8C1E}']
+    //procedure interrupt; cdecl;
+    //function isInProgress: Boolean; cdecl;
+    //procedure setEnabled(b: Boolean); cdecl;
+  end;
+  TJProgressiveGesture = class(TJavaGenericImport<JProgressiveGestureClass, JProgressiveGesture>) end;
+
+  {*************************************************************}
+  JMoveGestureDetectorClass = interface(JProgressiveGestureClass)
+    ['{24DD1FDB-E720-4E09-A7EA-ECDE4CEEB87C}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JMoveGestureDetector; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/MoveGestureDetector')]
+  JMoveGestureDetector = interface(JProgressiveGesture)
+    ['{FED8E04A-E6FA-4C00-958A-221052308F95}']
+    //function getLastDistanceX: Single; cdecl;
+    //function getLastDistanceY: Single; cdecl;
+    //function getMoveObject(i: Integer): JMoveDistancesObject; cdecl;
+    //function getMoveThreshold: Single; cdecl;
+    //function getMoveThresholdRect: JRectF; cdecl;
+    //procedure setMoveThreshold(f: Single); cdecl;
+    //procedure setMoveThresholdRect(rectF: JRectF); cdecl;
+    //procedure setMoveThresholdResource(i: Integer); cdecl;
+  end;
+  TJMoveGestureDetector = class(TJavaGenericImport<JMoveGestureDetectorClass, JMoveGestureDetector>) end;
+
+  {***************************************************************}
+  JRotateGestureDetectorClass = interface(JProgressiveGestureClass)
+    ['{BE03D869-4EB0-4BBF-A994-F3ABB07313E0}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JRotateGestureDetector; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/RotateGestureDetector')]
+  JRotateGestureDetector = interface(JProgressiveGesture)
+    ['{8ADAAD6F-0C6E-45B5-A1A0-ACAD64B989A2}']
+    //function getAngleThreshold: Single; cdecl;
+    //function getDeltaSinceLast: Single; cdecl;
+    //function getDeltaSinceStart: Single; cdecl;
+    //procedure setAngleThreshold(f: Single); cdecl;
+  end;
+  TJRotateGestureDetector = class(TJavaGenericImport<JRotateGestureDetectorClass, JRotateGestureDetector>) end;
+
+  {**********************************************************************}
+  JStandardScaleGestureDetectorClass = interface(JProgressiveGestureClass)
+    ['{B7550816-2617-4607-BA80-A557D6B7563A}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JStandardScaleGestureDetector; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/StandardScaleGestureDetector')]
+  JStandardScaleGestureDetector = interface(JProgressiveGesture)
+    ['{4911203F-F3FA-4DAD-8F16-27DD1A7FB16E}']
+    //function getCurrentSpan: Single; cdecl;
+    //function getCurrentSpanX: Single; cdecl;
+    //function getCurrentSpanY: Single; cdecl;
+    //function getPreviousSpan: Single; cdecl;
+    //function getPreviousSpanX: Single; cdecl;
+    //function getPreviousSpanY: Single; cdecl;
+    //function getScaleFactor: Single; cdecl;
+    //function getSpanSinceStartThreshold: Single; cdecl;
+    //function getStartSpan: Single; cdecl;
+    //function getStartSpanX: Single; cdecl;
+    //function getStartSpanY: Single; cdecl;
+    //function isScalingOut: Boolean; cdecl;
+    //procedure setSpanSinceStartThreshold(f: Single); cdecl;
+    //procedure setSpanSinceStartThresholdResource(i: Integer); cdecl;
+  end;
+  TJStandardScaleGestureDetector = class(TJavaGenericImport<JStandardScaleGestureDetectorClass, JStandardScaleGestureDetector>) end;
+
+  {**************************************************************}
+  JShoveGestureDetectorClass = interface(JProgressiveGestureClass)
+    ['{A5A56BB8-4F28-4DA5-BEAC-A440BEA34474}']
+    //{class} function init(context: JContext; androidGesturesManager: JAndroidGesturesManager): JShoveGestureDetector; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/gestures/ShoveGestureDetector')]
+  JShoveGestureDetector = interface(JProgressiveGesture)
+    ['{CC6B7FA4-8090-475F-B281-D5AEA2406F79}']
+    //function getDeltaPixelSinceLast: Single; cdecl;
+    //function getDeltaPixelsSinceStart: Single; cdecl;
+    //function getMaxShoveAngle: Single; cdecl;
+    //function getPixelDeltaThreshold: Single; cdecl;
+    //procedure setMaxShoveAngle(f: Single); cdecl;
+    //procedure setPixelDeltaThreshold(f: Single); cdecl;
+    //procedure setPixelDeltaThresholdResource(i: Integer); cdecl;
+  end;
+  TJShoveGestureDetector = class(TJavaGenericImport<JShoveGestureDetectorClass, JShoveGestureDetector>) end;
 
   {****************************************}
   JUiSettingsClass = interface(JObjectClass)
@@ -227,6 +379,31 @@ type
     property zoom: Double read _Getzoom;
   end;
   TJCameraPosition = class(TJavaGenericImport<JCameraPositionClass, JCameraPosition>) end;
+
+  {****************************************************}
+  JCameraPosition_BuilderClass = interface(JObjectClass)
+    ['{1174DCAC-AF35-4DAB-BEFE-6208C5E16AAD}']
+    {class} function init: JCameraPosition_Builder; cdecl; overload;
+    //{class} function init(previous: JCameraPosition): JCameraPosition_Builder; cdecl; overload;
+    //{class} function init(typedArray: JTypedArray): JCameraPosition_Builder; cdecl; overload;
+    //{class} function init(update: JCameraUpdateFactory_CameraPositionUpdate): JCameraPosition_Builder; cdecl; overload;
+    //{class} function init(update: JCameraUpdateFactory_ZoomUpdate): JCameraPosition_Builder; cdecl; overload;
+  end;
+  [JavaSignature('org/maplibre/android/camera/CameraPosition$Builder')]
+  JCameraPosition_Builder = interface(JObject)
+    ['{FD6FB72E-7973-4BDB-A632-952A02FC1369}']
+    function bearing(bearing: Double): JCameraPosition_Builder; cdecl;
+    function build: JCameraPosition; cdecl;
+    function centerAltitude(centerAltitude: Double): JCameraPosition_Builder; cdecl;
+    function fov(fov: Double): JCameraPosition_Builder; cdecl;
+    function padding(padding: TJavaArray<Double>): JCameraPosition_Builder; cdecl; overload;
+    function padding(left: Double; top: Double; right: Double; bottom: Double): JCameraPosition_Builder; cdecl; overload;
+    function roll(roll: Double): JCameraPosition_Builder; cdecl;
+    function target(latLng: JLatLng): JCameraPosition_Builder; cdecl;
+    function tilt(tilt: Double): JCameraPosition_Builder; cdecl;
+    function zoom(zoom: Double): JCameraPosition_Builder; cdecl;
+  end;
+  TJCameraPosition_Builder = class(TJavaGenericImport<JCameraPosition_BuilderClass, JCameraPosition_Builder>) end;
 
   {*******************************************}
   JVisibleRegionClass = interface(JObjectClass)
@@ -1505,7 +1682,7 @@ type
     //function getTransition: JTransitionOptions; cdecl;
     //function getUri: JString; cdecl;
     //function getUrl: JString; cdecl; // Deprecated
-    //function isFullyLoaded: Boolean; cdecl;
+    function isFullyLoaded: Boolean; cdecl;
     procedure removeImage(name: JString); cdecl;
     function removeLayer(layerId: JString): Boolean; cdecl; overload;
     function removeLayer(layer: JLayer): Boolean; cdecl; overload;
@@ -1595,6 +1772,144 @@ type
   end;
   TJCameraUpdateFactory = class(TJavaGenericImport<JCameraUpdateFactoryClass, JCameraUpdateFactory>) end;
 
+  {****************************************}
+  JCameraModeClass = interface(JObjectClass)
+    ['{1B24A8FE-93EA-4C60-B94F-27CB9B90800F}']
+    {class} function _GetNONE: Integer; cdecl;
+    {class} function _GetNONE_COMPASS: Integer; cdecl;
+    {class} function _GetNONE_GPS: Integer; cdecl;
+    {class} function _GetTRACKING: Integer; cdecl;
+    {class} function _GetTRACKING_COMPASS: Integer; cdecl;
+    {class} function _GetTRACKING_GPS: Integer; cdecl;
+    {class} function _GetTRACKING_GPS_NORTH: Integer; cdecl;
+    {class} property NONE: Integer read _GetNONE;
+    {class} property NONE_COMPASS: Integer read _GetNONE_COMPASS;
+    {class} property NONE_GPS: Integer read _GetNONE_GPS;
+    {class} property TRACKING: Integer read _GetTRACKING;
+    {class} property TRACKING_COMPASS: Integer read _GetTRACKING_COMPASS;
+    {class} property TRACKING_GPS: Integer read _GetTRACKING_GPS;
+    {class} property TRACKING_GPS_NORTH: Integer read _GetTRACKING_GPS_NORTH;
+  end;
+  [JavaSignature('org/maplibre/android/location/modes/CameraMode')]
+  JCameraMode = interface(JObject)
+    ['{E0F07555-EC58-45E8-A223-D5F56BEFF365}']
+  end;
+  TJCameraMode = class(TJavaGenericImport<JCameraModeClass, JCameraMode>) end;
+
+  {****************************************}
+  JRenderModeClass = interface(JObjectClass)
+    ['{AA5E37AD-5672-493F-A514-4770641409B1}']
+    {class} function _GetCOMPASS: Integer; cdecl;
+    {class} function _GetGPS: Integer; cdecl;
+    {class} function _GetNORMAL: Integer; cdecl;
+    {class} property COMPASS: Integer read _GetCOMPASS;
+    {class} property GPS: Integer read _GetGPS;
+    {class} property NORMAL: Integer read _GetNORMAL;
+  end;
+  [JavaSignature('org/maplibre/android/location/modes/RenderMode')]
+  JRenderMode = interface(JObject)
+    ['{83BA7B37-A247-44EC-BEC1-C437382D17B6}']
+  end;
+  TJRenderMode = class(TJavaGenericImport<JRenderModeClass, JRenderMode>) end;
+
+  {***********************************************}
+  JLocationComponentClass = interface(JObjectClass)
+    ['{489643EA-A688-479D-BF4B-515D0774EC7A}']
+    //{class} function init(mapLibreMap: JMapLibreMap; transform: JTransform; list: JList): JLocationComponent; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/location/LocationComponent')]
+  JLocationComponent = interface(JObject)
+    ['{F6B4A38A-6FA7-432A-B97B-22AEE8DB3154}']
+    procedure activateLocationComponent(activationOptions: JLocationComponentActivationOptions); cdecl;
+    //procedure addOnCameraTrackingChangedListener(onCameraTrackingChangedListener: JOnCameraTrackingChangedListener); cdecl;
+    //procedure addOnLocationClickListener(onLocationClickListener: JOnLocationClickListener); cdecl;
+    //procedure addOnLocationLongClickListener(onLocationLongClickListener: JOnLocationLongClickListener); cdecl;
+    //procedure addOnLocationStaleListener(onLocationStaleListener: JOnLocationStaleListener); cdecl;
+    //procedure addOnRenderModeChangedListener(onRenderModeChangedListener: JOnRenderModeChangedListener); cdecl;
+    //procedure applyStyle(context: JContext; i: Integer); cdecl; overload;
+    //procedure applyStyle(locationComponentOptions: JLocationComponentOptions); cdecl; overload;
+    //procedure cancelPaddingWhileTrackingAnimation; cdecl;
+    //procedure cancelTiltWhileTrackingAnimation; cdecl;
+    //procedure cancelZoomWhileTrackingAnimation; cdecl;
+    //procedure forceLocationUpdate(location: JLocation); cdecl; overload;
+    //procedure forceLocationUpdate(list: JList; b: Boolean); cdecl; overload;
+    //function getCameraMode: Integer; cdecl;
+    //function getCompassEngine: JCompassEngine; cdecl;
+    function getLastKnownLocation: JLocation; cdecl;
+    //function getLocationComponentOptions: JLocationComponentOptions; cdecl;
+    //function getLocationEngine: JLocationEngine; cdecl;
+    //function getLocationEngineRequest: JLocationEngineRequest; cdecl;
+    //function getRenderMode: Integer; cdecl;
+    function isLocationComponentActivated: Boolean; cdecl;
+    function isLocationComponentEnabled: Boolean; cdecl;
+    //procedure onDestroy; cdecl;
+    //procedure onFinishLoadingStyle; cdecl;
+    //procedure onStart; cdecl;
+    //procedure onStartLoadingMap; cdecl;
+    //procedure onStop; cdecl;
+    //procedure paddingWhileTracking(d: TJavaArray<Double>); cdecl; overload;
+    //procedure paddingWhileTracking(d: TJavaArray<Double>; l: Int64); cdecl; overload;
+    //procedure paddingWhileTracking(d: TJavaArray<Double>; l: Int64; cancelableCallback: JMapLibreMap_CancelableCallback); cdecl; overload;
+    //procedure removeOnCameraTrackingChangedListener(onCameraTrackingChangedListener: JOnCameraTrackingChangedListener); cdecl;
+    //procedure removeOnLocationClickListener(onLocationClickListener: JOnLocationClickListener); cdecl;
+    //procedure removeOnLocationLongClickListener(onLocationLongClickListener: JOnLocationLongClickListener); cdecl;
+    //procedure removeOnLocationStaleListener(onLocationStaleListener: JOnLocationStaleListener); cdecl;
+    //procedure removeRenderModeChangedListener(onRenderModeChangedListener: JOnRenderModeChangedListener); cdecl;
+    procedure setCameraMode(cameraMode: Integer); cdecl; overload;
+    //procedure setCameraMode(cameraMode: Integer; transitionListener: JOnLocationCameraTransitionListener); cdecl; overload;
+    //procedure setCameraMode(cameraMode: Integer; transitionDuration: Int64; zoom: JDouble; bearing: JDouble; tilt: JDouble; transitionListener: JOnLocationCameraTransitionListener); cdecl; overload;
+    //procedure setCompassEngine(compassEngine: JCompassEngine); cdecl;
+    procedure setLocationComponentEnabled(isEnabled: Boolean); cdecl;
+    //procedure setLocationEngine(locationEngine: JLocationEngine); cdecl;
+    //procedure setLocationEngineRequest(locationEngineRequest: JLocationEngineRequest); cdecl;
+    //procedure setMaxAnimationFps(i: Integer); cdecl;
+    procedure setRenderMode(renderMode: Integer); cdecl;
+    //procedure tiltWhileTracking(d: Double; l: Int64; cancelableCallback: JMapLibreMap_CancelableCallback); cdecl; overload;
+    //procedure tiltWhileTracking(d: Double; l: Int64); cdecl; overload;
+    //procedure tiltWhileTracking(d: Double); cdecl; overload;
+    //procedure zoomWhileTracking(d: Double; l: Int64; cancelableCallback: JMapLibreMap_CancelableCallback); cdecl; overload;
+    //procedure zoomWhileTracking(d: Double; l: Int64); cdecl; overload;
+    //procedure zoomWhileTracking(d: Double); cdecl; overload;
+  end;
+  TJLocationComponent = class(TJavaGenericImport<JLocationComponentClass, JLocationComponent>) end;
+
+  {****************************************************************}
+  JLocationComponentActivationOptionsClass = interface(JObjectClass)
+    ['{6FD8993B-5DC1-442D-89E8-7AB1EF844EE9}']
+    {class} function builder(context: JContext; fullyLoadedMapStyle: JStyle): JLocationComponentActivationOptions_Builder; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/location/LocationComponentActivationOptions')]
+  JLocationComponentActivationOptions = interface(JObject)
+    ['{D2AD397D-B95A-4915-940D-448F72947A82}']
+    //function context: JContext; cdecl;
+    //function locationComponentOptions: JLocationComponentOptions; cdecl;
+    //function locationEngine: JLocationEngine; cdecl;
+    //function locationEngineRequest: JLocationEngineRequest; cdecl;
+    //function style: JStyle; cdecl;
+    //function styleRes: Integer; cdecl;
+    //function useDefaultLocationEngine: Boolean; cdecl;
+    //function useSpecializedLocationLayer: Boolean; cdecl;
+  end;
+  TJLocationComponentActivationOptions = class(TJavaGenericImport<JLocationComponentActivationOptionsClass, JLocationComponentActivationOptions>) end;
+
+  {************************************************************************}
+  JLocationComponentActivationOptions_BuilderClass = interface(JObjectClass)
+    ['{904B2211-F090-4658-B0AB-D2DF2DC5E9E2}']
+    //{class} function init(context: JContext; style: JStyle): JLocationComponentActivationOptions_Builder; cdecl;
+  end;
+  [JavaSignature('org/maplibre/android/location/LocationComponentActivationOptions$Builder')]
+  JLocationComponentActivationOptions_Builder = interface(JObject)
+    ['{678C2B95-98FD-4EE0-BB38-D8265012ECAD}']
+    function build: JLocationComponentActivationOptions; cdecl;
+    //function locationComponentOptions(locationComponentOptions: JLocationComponentOptions): JLocationComponentActivationOptions_Builder; cdecl;
+    //function locationEngine(locationEngine: JLocationEngine): JLocationComponentActivationOptions_Builder; cdecl;
+    //function locationEngineRequest(locationEngineRequest: JLocationEngineRequest): JLocationComponentActivationOptions_Builder; cdecl;
+    //function styleRes(i: Integer): JLocationComponentActivationOptions_Builder; cdecl;
+    function useDefaultLocationEngine(useDefaultLocationEngine: Boolean): JLocationComponentActivationOptions_Builder; cdecl;
+    //function useSpecializedLocationLayer(b: Boolean): JLocationComponentActivationOptions_Builder; cdecl;
+  end;
+  TJLocationComponentActivationOptions_Builder = class(TJavaGenericImport<JLocationComponentActivationOptions_BuilderClass, JLocationComponentActivationOptions_Builder>) end;
+
   {**************************************}
   JMapLibreClass = interface(JObjectClass)
     ['{7FDA7D23-B87F-44CE-80E8-84EE1823B8BA}']
@@ -1634,13 +1949,13 @@ type
     procedure addOnCameraMoveCancelListener(listener: JMapLibreMap_OnCameraMoveCanceledListener); cdecl;
     procedure addOnCameraMoveListener(listener: JMapLibreMap_OnCameraMoveListener); cdecl;
     procedure addOnCameraMoveStartedListener(listener: JMapLibreMap_OnCameraMoveStartedListener); cdecl;
-    //procedure addOnFlingListener(onFlingListener: JMapLibreMap_OnFlingListener); cdecl;
+    procedure addOnFlingListener(listener: JMapLibreMap_OnFlingListener); cdecl;
     procedure addOnMapClickListener(listener: JMapLibreMap_OnMapClickListener); cdecl;
-    //procedure addOnMapLongClickListener(onMapLongClickListener: JMapLibreMap_OnMapLongClickListener); cdecl;
-    //procedure addOnMoveListener(onMoveListener: JMapLibreMap_OnMoveListener); cdecl;
-    //procedure addOnRotateListener(onRotateListener: JMapLibreMap_OnRotateListener); cdecl;
-    //procedure addOnScaleListener(onScaleListener: JMapLibreMap_OnScaleListener); cdecl;
-    //procedure addOnShoveListener(onShoveListener: JMapLibreMap_OnShoveListener); cdecl;
+    procedure addOnMapLongClickListener(listener: JMapLibreMap_OnMapLongClickListener); cdecl;
+    procedure addOnMoveListener(listener: JMapLibreMap_OnMoveListener); cdecl;
+    procedure addOnRotateListener(listener: JMapLibreMap_OnRotateListener); cdecl;
+    procedure addOnScaleListener(listener: JMapLibreMap_OnScaleListener); cdecl;
+    procedure addOnShoveListener(listener: JMapLibreMap_OnShoveListener); cdecl;
     //function addPolygon(polygonOptions: Jannotations_PolygonOptions): Jannotations_Polygon; cdecl; // Deprecated
     //function addPolygons(list: JList): JList; cdecl; // Deprecated
     //function addPolyline(polylineOptions: Jannotations_PolylineOptions): Jannotations_Polyline; cdecl; // Deprecated
@@ -1656,12 +1971,12 @@ type
     //procedure cycleDebugOptions; cdecl; // Deprecated
     //procedure deselectMarker(marker: Jannotations_Marker); cdecl; // Deprecated
     //procedure deselectMarkers; cdecl; // Deprecated
-    //procedure easeCamera(cameraUpdate: JCameraUpdate); cdecl; overload;
-    //procedure easeCamera(cameraUpdate: JCameraUpdate; cancelableCallback: JMapLibreMap_CancelableCallback); cdecl; overload;
-    //procedure easeCamera(cameraUpdate: JCameraUpdate; i: Integer); cdecl; overload;
-    //procedure easeCamera(cameraUpdate: JCameraUpdate; i: Integer; cancelableCallback: JMapLibreMap_CancelableCallback); cdecl; overload;
-    //procedure easeCamera(cameraUpdate: JCameraUpdate; i: Integer; b: Boolean); cdecl; overload;
-    //procedure easeCamera(cameraUpdate: JCameraUpdate; i: Integer; b: Boolean; cancelableCallback: JMapLibreMap_CancelableCallback); cdecl; overload;
+    procedure easeCamera(update: JCameraUpdate); cdecl; overload;
+    //procedure easeCamera(update: JCameraUpdate; callback: JMapLibreMap_CancelableCallback); cdecl; overload;
+    procedure easeCamera(update: JCameraUpdate; durationMs: Integer); cdecl; overload;
+    //procedure easeCamera(update: JCameraUpdate; durationMs: Integer; callback: JMapLibreMap_CancelableCallback); cdecl; overload;
+    //procedure easeCamera(update: JCameraUpdate; durationMs: Integer; easingInterpolator: Boolean); cdecl; overload;
+    //procedure easeCamera(update: JCameraUpdate; durationMs: Integer; easingInterpolator: Boolean; callback: JMapLibreMap_CancelableCallback); cdecl; overload;
     //procedure enableRenderingStatsView(b: Boolean); cdecl;
     //function getActionJournalLog: TJavaObjectArray<JString>; cdecl;
     //function getActionJournalLogFiles: TJavaObjectArray<JString>; cdecl;
@@ -1679,7 +1994,7 @@ type
     //function getGesturesManager: JObject; cdecl;
     //function getHeight: Single; cdecl;
     //function getInfoWindowAdapter: JMapLibreMap_InfoWindowAdapter; cdecl; // Deprecated
-    //function getLocationComponent: JLocationComponent; cdecl;
+    function getLocationComponent: JLocationComponent; cdecl;
     //function getMarkers: JList; cdecl; // Deprecated
     //function getMaxPitch: Double; cdecl;
     //function getMaxZoomLevel: Double; cdecl;
@@ -1723,13 +2038,13 @@ type
     procedure removeOnCameraMoveCancelListener(listener: JMapLibreMap_OnCameraMoveCanceledListener); cdecl;
     procedure removeOnCameraMoveListener(listener: JMapLibreMap_OnCameraMoveListener); cdecl;
     procedure removeOnCameraMoveStartedListener(listener: JMapLibreMap_OnCameraMoveStartedListener); cdecl;
-    //procedure removeOnFlingListener(onFlingListener: JMapLibreMap_OnFlingListener); cdecl;
+    procedure removeOnFlingListener(listener: JMapLibreMap_OnFlingListener); cdecl;
     procedure removeOnMapClickListener(listener: JMapLibreMap_OnMapClickListener); cdecl;
-    //procedure removeOnMapLongClickListener(onMapLongClickListener: JMapLibreMap_OnMapLongClickListener); cdecl;
-    //procedure removeOnMoveListener(onMoveListener: JMapLibreMap_OnMoveListener); cdecl;
-    //procedure removeOnRotateListener(onRotateListener: JMapLibreMap_OnRotateListener); cdecl;
-    //procedure removeOnScaleListener(onScaleListener: JMapLibreMap_OnScaleListener); cdecl;
-    //procedure removeOnShoveListener(onShoveListener: JMapLibreMap_OnShoveListener); cdecl;
+    procedure removeOnMapLongClickListener(listener: JMapLibreMap_OnMapLongClickListener); cdecl;
+    procedure removeOnMoveListener(listener: JMapLibreMap_OnMoveListener); cdecl;
+    procedure removeOnRotateListener(listener: JMapLibreMap_OnRotateListener); cdecl;
+    procedure removeOnScaleListener(listener: JMapLibreMap_OnScaleListener); cdecl;
+    procedure removeOnShoveListener(listener: JMapLibreMap_OnShoveListener); cdecl;
     //procedure removePolygon(polygon: Jannotations_Polygon); cdecl; // Deprecated
     //procedure removePolyline(polyline: Jannotations_Polyline); cdecl; // Deprecated
     //procedure resetNorth; cdecl;
@@ -1829,6 +2144,17 @@ type
   end;
   TJMapLibreMap_OnCameraIdleListener = class(TJavaGenericImport<JMapLibreMap_OnCameraIdleListenerClass, JMapLibreMap_OnCameraIdleListener>) end;
 
+  {*******************************************************}
+  JMapLibreMap_OnFlingListenerClass = interface(IJavaClass)
+    ['{B00A8130-07DA-470E-81F9-DC50158524E1}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapLibreMap$OnFlingListener')]
+  JMapLibreMap_OnFlingListener = interface(IJavaInstance)
+    ['{FFEF250B-8BDF-4B88-AB60-F342D33DC359}']
+    procedure onFling; cdecl;
+  end;
+  TJMapLibreMap_OnFlingListener = class(TJavaGenericImport<JMapLibreMap_OnFlingListenerClass, JMapLibreMap_OnFlingListener>) end;
+
   {**********************************************************}
   JMapLibreMap_OnMapClickListenerClass = interface(IJavaClass)
     ['{39720F6A-1540-4735-AFAF-11F6770D846C}']
@@ -1840,6 +2166,68 @@ type
   end;
   TJMapLibreMap_OnMapClickListener = class(TJavaGenericImport<JMapLibreMap_OnMapClickListenerClass, JMapLibreMap_OnMapClickListener>) end;
 
+  {**************************************************************}
+  JMapLibreMap_OnMapLongClickListenerClass = interface(IJavaClass)
+    ['{B49A6FF8-1001-4EB2-908B-C2AE14BB39B9}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapLibreMap$OnMapLongClickListener')]
+  JMapLibreMap_OnMapLongClickListener = interface(IJavaInstance)
+    ['{4B59647B-6491-4A61-B797-20DC0850553E}']
+    function onMapLongClick(point: JLatLng): Boolean; cdecl;
+  end;
+  TJMapLibreMap_OnMapLongClickListener = class(TJavaGenericImport<JMapLibreMap_OnMapLongClickListenerClass, JMapLibreMap_OnMapLongClickListener>) end;
+
+  {******************************************************}
+  JMapLibreMap_OnMoveListenerClass = interface(IJavaClass)
+    ['{27BFB3A1-55D8-4015-AD85-BFC135A56967}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapLibreMap$OnMoveListener')]
+  JMapLibreMap_OnMoveListener = interface(IJavaInstance)
+    ['{02BB1FA9-3A61-4630-A4ED-1547020BCB5F}']
+    procedure onMove(detector: JMoveGestureDetector); cdecl;
+    procedure onMoveBegin(detector: JMoveGestureDetector); cdecl;
+    procedure onMoveEnd(detector: JMoveGestureDetector); cdecl;
+  end;
+  TJMapLibreMap_OnMoveListener = class(TJavaGenericImport<JMapLibreMap_OnMoveListenerClass, JMapLibreMap_OnMoveListener>) end;
+
+  {********************************************************}
+  JMapLibreMap_OnRotateListenerClass = interface(IJavaClass)
+    ['{3CE194EC-B496-4A19-B22F-1A1857FD940B}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapLibreMap$OnRotateListener')]
+  JMapLibreMap_OnRotateListener = interface(IJavaInstance)
+    ['{3DB8D672-2366-44DC-B3C2-1D38488F6AEB}']
+    procedure onRotate(detector: JRotateGestureDetector); cdecl;
+    procedure onRotateBegin(detector: JRotateGestureDetector); cdecl;
+    procedure onRotateEnd(detector: JRotateGestureDetector); cdecl;
+  end;
+  TJMapLibreMap_OnRotateListener = class(TJavaGenericImport<JMapLibreMap_OnRotateListenerClass, JMapLibreMap_OnRotateListener>) end;
+
+  {*******************************************************}
+  JMapLibreMap_OnScaleListenerClass = interface(IJavaClass)
+    ['{36560EFF-60F3-4963-AE1C-9E3B1315E8B7}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapLibreMap$OnScaleListener')]
+  JMapLibreMap_OnScaleListener = interface(IJavaInstance)
+    ['{FBBE0439-9657-4684-9B68-D61F58873FD4}']
+    procedure onScale(detector: JStandardScaleGestureDetector); cdecl;
+    procedure onScaleBegin(detector: JStandardScaleGestureDetector); cdecl;
+    procedure onScaleEnd(detector: JStandardScaleGestureDetector); cdecl;
+  end;
+  TJMapLibreMap_OnScaleListener = class(TJavaGenericImport<JMapLibreMap_OnScaleListenerClass, JMapLibreMap_OnScaleListener>) end;
+
+  {*******************************************************}
+  JMapLibreMap_OnShoveListenerClass = interface(IJavaClass)
+    ['{FBEA5C6A-DCAB-4623-B5ED-C80FDD3812E5}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapLibreMap$OnShoveListener')]
+  JMapLibreMap_OnShoveListener = interface(IJavaInstance)
+    ['{B7C87676-63F7-4A7D-8B88-AA01CB55A827}']
+    procedure onShove(detector: JShoveGestureDetector); cdecl;
+    procedure onShoveBegin(detector: JShoveGestureDetector); cdecl;
+    procedure onShoveEnd(detector: JShoveGestureDetector); cdecl;
+  end;
+  TJMapLibreMap_OnShoveListener = class(TJavaGenericImport<JMapLibreMap_OnShoveListenerClass, JMapLibreMap_OnShoveListener>) end;
 
   {************************************************}
   JMapLibreMapOptionsClass = interface(JObjectClass)
@@ -1865,7 +2253,7 @@ type
     //function attributionGravity(i: Integer): JMapLibreMapOptions; cdecl;
     //function attributionMargins(i: TJavaArray<Integer>): JMapLibreMapOptions; cdecl;
     //function attributionTintColor(i: Integer): JMapLibreMapOptions; cdecl;
-    //function camera(cameraPosition: JCameraPosition): JMapLibreMapOptions; cdecl;
+    function camera(cameraPosition: JCameraPosition): JMapLibreMapOptions; cdecl;
     //function compassEnabled(b: Boolean): JMapLibreMapOptions; cdecl;
     //function compassFadesWhenFacingNorth(b: Boolean): JMapLibreMapOptions; cdecl;
     //function compassGravity(i: Integer): JMapLibreMapOptions; cdecl;
@@ -1965,13 +2353,13 @@ type
     procedure addOnCameraIsChangingListener(listener: JMapView_OnCameraIsChangingListener); cdecl;
     procedure addOnCameraWillChangeListener(listener: JMapView_OnCameraWillChangeListener); cdecl;
     //procedure addOnCanRemoveUnusedStyleImageListener(onCanRemoveUnusedStyleImageListener: JMapView_OnCanRemoveUnusedStyleImageListener); cdecl;
-    //procedure addOnDidBecomeIdleListener(onDidBecomeIdleListener: JMapView_OnDidBecomeIdleListener); cdecl;
-    //procedure addOnDidFailLoadingMapListener(onDidFailLoadingMapListener: JMapView_OnDidFailLoadingMapListener); cdecl;
+    procedure addOnDidBecomeIdleListener(listener: JMapView_OnDidBecomeIdleListener); cdecl;
+    procedure addOnDidFailLoadingMapListener(listener: JMapView_OnDidFailLoadingMapListener); cdecl;
     //procedure addOnDidFinishLoadingMapListener(onDidFinishLoadingMapListener: JMapView_OnDidFinishLoadingMapListener); cdecl;
     procedure addOnDidFinishLoadingStyleListener(listener: JMapView_OnDidFinishLoadingStyleListener); cdecl;
     //procedure addOnDidFinishRenderingFrameListener(onDidFinishRenderingFrameListener: JMapView_OnDidFinishRenderingFrameListener); cdecl; overload;
     //procedure addOnDidFinishRenderingFrameListener(onDidFinishRenderingFrameWithStatsListener: JMapView_OnDidFinishRenderingFrameWithStatsListener); cdecl; overload;
-    //procedure addOnDidFinishRenderingMapListener(onDidFinishRenderingMapListener: JMapView_OnDidFinishRenderingMapListener); cdecl;
+    procedure addOnDidFinishRenderingMapListener(listener: JMapView_OnDidFinishRenderingMapListener); cdecl;
     //procedure addOnGlyphsErrorListener(onGlyphsErrorListener: JMapView_OnGlyphsErrorListener); cdecl;
     //procedure addOnGlyphsLoadedListener(onGlyphsLoadedListener: JMapView_OnGlyphsLoadedListener); cdecl;
     //procedure addOnGlyphsRequestedListener(onGlyphsRequestedListener: JMapView_OnGlyphsRequestedListener); cdecl;
@@ -2014,13 +2402,13 @@ type
     procedure removeOnCameraIsChangingListener(listener: JMapView_OnCameraIsChangingListener); cdecl;
     procedure removeOnCameraWillChangeListener(listener: JMapView_OnCameraWillChangeListener); cdecl;
     //procedure removeOnCanRemoveUnusedStyleImageListener(onCanRemoveUnusedStyleImageListener: JMapView_OnCanRemoveUnusedStyleImageListener); cdecl;
-    //procedure removeOnDidBecomeIdleListener(onDidBecomeIdleListener: JMapView_OnDidBecomeIdleListener); cdecl;
-    //procedure removeOnDidFailLoadingMapListener(onDidFailLoadingMapListener: JMapView_OnDidFailLoadingMapListener); cdecl;
+    procedure removeOnDidBecomeIdleListener(listener: JMapView_OnDidBecomeIdleListener); cdecl;
+    procedure removeOnDidFailLoadingMapListener(listener: JMapView_OnDidFailLoadingMapListener); cdecl;
     //procedure removeOnDidFinishLoadingMapListener(onDidFinishLoadingMapListener: JMapView_OnDidFinishLoadingMapListener); cdecl;
     procedure removeOnDidFinishLoadingStyleListener(listener: JMapView_OnDidFinishLoadingStyleListener); cdecl;
     //procedure removeOnDidFinishRenderingFrameListener(onDidFinishRenderingFrameListener: JMapView_OnDidFinishRenderingFrameListener); cdecl; overload;
     //procedure removeOnDidFinishRenderingFrameListener(onDidFinishRenderingFrameWithStatsListener: JMapView_OnDidFinishRenderingFrameWithStatsListener); cdecl; overload;
-    //procedure removeOnDidFinishRenderingMapListener(onDidFinishRenderingMapListener: JMapView_OnDidFinishRenderingMapListener); cdecl;
+    procedure removeOnDidFinishRenderingMapListener(listener: JMapView_OnDidFinishRenderingMapListener); cdecl;
     //procedure removeOnGlyphsErrorListener(onGlyphsErrorListener: JMapView_OnGlyphsErrorListener); cdecl;
     //procedure removeOnGlyphsLoadedListener(onGlyphsLoadedListener: JMapView_OnGlyphsLoadedListener); cdecl;
     //procedure removeOnGlyphsRequestedListener(onGlyphsRequestedListener: JMapView_OnGlyphsRequestedListener); cdecl;
@@ -2076,6 +2464,17 @@ type
   end;
   TJMapView_OnCameraDidChangeListener = class(TJavaGenericImport<JMapView_OnCameraDidChangeListenerClass, JMapView_OnCameraDidChangeListener>) end;
 
+  {***************************************************************}
+  JMapView_OnDidFailLoadingMapListenerClass = interface(IJavaClass)
+    ['{32DA5E08-7905-42B3-B8FE-6DF2A5F59931}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapView$OnDidFailLoadingMapListener')]
+  JMapView_OnDidFailLoadingMapListener = interface(IJavaInstance)
+    ['{EC5236A7-4BDB-446A-B30A-797D96C4C43A}']
+    procedure onDidFailLoadingMap(errorMessage: JString); cdecl;
+  end;
+  TJMapView_OnDidFailLoadingMapListener = class(TJavaGenericImport<JMapView_OnDidFailLoadingMapListenerClass, JMapView_OnDidFailLoadingMapListener>) end;
+
   {*******************************************************************}
   JMapView_OnDidFinishLoadingStyleListenerClass = interface(IJavaClass)
     ['{64595000-8453-44A4-B868-EDFD112462E2}']
@@ -2086,6 +2485,28 @@ type
     procedure onDidFinishLoadingStyle; cdecl;
   end;
   TJMapView_OnDidFinishLoadingStyleListener = class(TJavaGenericImport<JMapView_OnDidFinishLoadingStyleListenerClass, JMapView_OnDidFinishLoadingStyleListener>) end;
+
+  {*******************************************************************}
+  JMapView_OnDidFinishRenderingMapListenerClass = interface(IJavaClass)
+    ['{814A7793-1BA9-40A7-94D8-F0C25BC3A282}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapView$OnDidFinishRenderingMapListener')]
+  JMapView_OnDidFinishRenderingMapListener = interface(IJavaInstance)
+    ['{6B649971-1958-4B6F-A9BC-DA04F0ED4C6B}']
+    procedure onDidFinishRenderingMap(fully: Boolean); cdecl;
+  end;
+  TJMapView_OnDidFinishRenderingMapListener = class(TJavaGenericImport<JMapView_OnDidFinishRenderingMapListenerClass, JMapView_OnDidFinishRenderingMapListener>) end;
+
+  {***********************************************************}
+  JMapView_OnDidBecomeIdleListenerClass = interface(IJavaClass)
+    ['{D5E2F80C-8B5E-49E4-AC6F-110F2CC5A612}']
+  end;
+  [JavaSignature('org/maplibre/android/maps/MapView$OnDidBecomeIdleListener')]
+  JMapView_OnDidBecomeIdleListener = interface(IJavaInstance)
+    ['{33909D25-2673-4164-A85D-565F82543B90}']
+    procedure onDidBecomeIdle; cdecl;
+  end;
+  TJMapView_OnDidBecomeIdleListener = class(TJavaGenericImport<JMapView_OnDidBecomeIdleListenerClass, JMapView_OnDidBecomeIdleListener>) end;
 
   {**********************************************}
   JOnMapReadyCallbackClass = interface(IJavaClass)
@@ -2106,9 +2527,17 @@ uses
 {**********************}
 procedure RegisterTypes;
 begin
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JBaseGesture', TypeInfo(Alcinoe.AndroidApi.MapLibre.JBaseGesture));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMultiFingerGesture', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMultiFingerGesture));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JProgressiveGesture', TypeInfo(Alcinoe.AndroidApi.MapLibre.JProgressiveGesture));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMoveGestureDetector', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMoveGestureDetector));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JRotateGestureDetector', TypeInfo(Alcinoe.AndroidApi.MapLibre.JRotateGestureDetector));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JStandardScaleGestureDetector', TypeInfo(Alcinoe.AndroidApi.MapLibre.JStandardScaleGestureDetector));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JShoveGestureDetector', TypeInfo(Alcinoe.AndroidApi.MapLibre.JShoveGestureDetector));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JUiSettings', TypeInfo(Alcinoe.AndroidApi.MapLibre.JUiSettings));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JFeature', TypeInfo(Alcinoe.AndroidApi.MapLibre.JFeature));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JCameraPosition', TypeInfo(Alcinoe.AndroidApi.MapLibre.JCameraPosition));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JCameraPosition_Builder', TypeInfo(Alcinoe.AndroidApi.MapLibre.JCameraPosition_Builder));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JVisibleRegion', TypeInfo(Alcinoe.AndroidApi.MapLibre.JVisibleRegion));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JProjection', TypeInfo(Alcinoe.AndroidApi.MapLibre.JProjection));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JExpression', TypeInfo(Alcinoe.AndroidApi.MapLibre.JExpression));
@@ -2135,19 +2564,33 @@ begin
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JStyle_Builder', TypeInfo(Alcinoe.AndroidApi.MapLibre.JStyle_Builder));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JCameraUpdate', TypeInfo(Alcinoe.AndroidApi.MapLibre.JCameraUpdate));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JCameraUpdateFactory', TypeInfo(Alcinoe.AndroidApi.MapLibre.JCameraUpdateFactory));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JCameraMode', TypeInfo(Alcinoe.AndroidApi.MapLibre.JCameraMode));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JRenderMode', TypeInfo(Alcinoe.AndroidApi.MapLibre.JRenderMode));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JLocationComponent', TypeInfo(Alcinoe.AndroidApi.MapLibre.JLocationComponent));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JLocationComponentActivationOptions', TypeInfo(Alcinoe.AndroidApi.MapLibre.JLocationComponentActivationOptions));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JLocationComponentActivationOptions_Builder', TypeInfo(Alcinoe.AndroidApi.MapLibre.JLocationComponentActivationOptions_Builder));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibre', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibre));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraMoveStartedListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraMoveStartedListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraMoveListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraMoveListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraMoveCanceledListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraMoveCanceledListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraIdleListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnCameraIdleListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnFlingListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnFlingListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnMapClickListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnMapClickListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnMapLongClickListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnMapLongClickListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnMoveListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnMoveListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnRotateListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnRotateListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnScaleListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnScaleListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnShoveListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMap_OnShoveListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapLibreMapOptions', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapLibreMapOptions));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnCameraWillChangeListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnCameraWillChangeListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnCameraIsChangingListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnCameraIsChangingListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnCameraDidChangeListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnCameraDidChangeListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnDidFailLoadingMapListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnDidFailLoadingMapListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnDidFinishLoadingStyleListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnDidFinishLoadingStyleListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnDidFinishRenderingMapListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnDidFinishRenderingMapListener));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMapView_OnDidBecomeIdleListener', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMapView_OnDidBecomeIdleListener));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JOnMapReadyCallback', TypeInfo(Alcinoe.AndroidApi.MapLibre.JOnMapReadyCallback));
 end;
 

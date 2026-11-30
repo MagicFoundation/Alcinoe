@@ -66,6 +66,27 @@ type
       public
         constructor Create;
         destructor Destroy; override;
+        /// <summary>
+        ///   Sets the owner and visual parent of the dialog to the specified control
+        ///   instead of the active form. Native view freezing and system bar color
+        ///   management are still performed at the form level, and the dialog
+        ///   remains part of the global modal dialog flow.
+        ///   <para/>
+        ///   This is particularly useful for attaching a dialog to a specific frame
+        ///   or page, allowing it to follow the visibility and lifecycle of that
+        ///   frame or page.
+        ///   <para/>
+        ///   When navigating away from the frame, the dialog can be temporarily
+        ///   removed from the dialog manager by saving its reference and setting
+        ///   TALDialogManager.Instance.CurrentDialog to nil. The saved reference
+        ///   can then be restored when returning to the frame, without having to
+        ///   recreate the dialog.
+        ///   <para/>
+        ///   The caller is responsible for managing native view freezing and
+        ///   system bar colors during this process. The dialog must not be
+        ///   transitioning when it is temporarily detached from the manager,
+        ///   and no other dialog should be active when it is restored.
+        /// </summary>
         function SetOwnerAndParent(const AValue: TALControl): TBuilder;
         function SetIconResourceName(const AValue: String): TBuilder;
         function SetIconTintColor(const AValue: TAlphaColor): TBuilder;
@@ -1473,8 +1494,7 @@ begin
   var LClientWidth: Single;
   var LClientHeight: Single;
   if ADialog.ParentControl = nil then begin
-    LForm := Screen.ActiveForm;
-    if LForm = nil then LForm := Application.MainForm;
+    LForm := ALGetActiveOrMainForm;
     if LForm = nil then Raise Exception.Create('Error 0B1C5551-F59D-46FA-8E9B-A10AB6A65FDE');
     LClientWidth := LForm.ClientWidth;
     LClientHeight := LForm.ClientHeight;

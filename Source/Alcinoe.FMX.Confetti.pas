@@ -119,6 +119,7 @@ uses
   System.SysUtils,
   system.Math,
   FMX.Forms,
+  Alcinoe.FMX.Common,
   Alcinoe.Common;
 
 {*************************************************}
@@ -149,8 +150,7 @@ end;
 {*****************************************************}
 class function TALConfetti.CreateInstance: TALConfetti;
 begin
-  Var LForm := Screen.ActiveForm;
-  if LForm = nil then LForm := Application.MainForm;
+  Var LForm := ALGetActiveOrMainForm;
   if LForm = nil then Raise Exception.Create('Error B0E64381-A55E-4EF3-AC6B-08482C533D65');
   result := TALConfetti.Create(LForm);
   result.Parent := LForm;

@@ -235,10 +235,6 @@ end;
 procedure TALIosNativeView.UpdateParent;
 begin
 
-  {$IF defined(DEBUG)}
-  ALLog(Classname + '.UpdateParent');
-  {$ENDIF}
-
   var LParentView: UIView;
   if Control.Form = nil then LParentView := nil
   else LParentView := GetFormView;
@@ -260,6 +256,10 @@ begin
       (LParentView <> nil) and
       (SameObjects(LCurrentParent, LParentView))) then exit;
 
+  {$IF defined(DEBUG)}
+  ALLog(Classname + '.UpdateParent');
+  {$ENDIF}
+
   if LCurrentParent <> nil then
     View.removeFromSuperview;
 
@@ -273,21 +273,23 @@ end;
 {*************************************}
 procedure TALIosNativeView.UpdateFrame;
 begin
-  {$IF defined(DEBUG)}
-  //ALLog(Classname + '.UpdateFrame');
-  {$ENDIF}
-  var LAbsoluteRect := GetAbsoluteRect;
-  var LParentControl := Control.ParentControl;
-  while LParentControl <> nil do begin
-    if LParentControl is TALNativeControl then begin
-      if not TALNativeControl(LParentControl).HasNativeView then exit;
-      var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
-      LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
-      break;
+  If Visible then begin
+    {$IF defined(DEBUG)}
+    //ALLog(Classname + '.UpdateFrame');
+    {$ENDIF}
+    var LAbsoluteRect := GetAbsoluteRect;
+    var LParentControl := Control.ParentControl;
+    while LParentControl <> nil do begin
+      if LParentControl is TALNativeControl then begin
+        if not TALNativeControl(LParentControl).HasNativeView then exit;
+        var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
+        LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
+        break;
+      end;
+      LParentControl := LParentControl.ParentControl;
     end;
-    LParentControl := LParentControl.ParentControl;
+    View.setFrame(CGRectFromRect(LAbsoluteRect));
   end;
-  View.setFrame(CGRectFromRect(LAbsoluteRect));
 end;
 
 {**************************************}
@@ -370,8 +372,11 @@ end;
 {**********************************************************}
 procedure TALIosNativeView.SetVisible(const Value: Boolean);
 begin
+  var LNeedUpdateFrame := Value and (FVisible <> Value);
   FVisible := Value;
   View.setHidden(not Visible or not Control.ParentedVisible);
+  if LNeedUpdateFrame then
+    UpdateFrame;
 end;
 
 {**********************************************************}

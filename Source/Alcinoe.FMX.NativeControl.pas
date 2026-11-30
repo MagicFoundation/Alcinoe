@@ -159,8 +159,11 @@ type
     function GetNativeViewHeight: Single;
   end;
 
-procedure ALFreezeNativeViews(var AFrozenNativeControls: TArray<TALNativeControl>);
-procedure ALUnfreezeNativeViews(var AFrozenNativeControls: TArray<TALNativeControl>);
+function ALHasVisibleNativeControl: Boolean;
+procedure ALFreezeNativeViews(var AFrozenNativeControls: TArray<TALNativeControl>); overload;
+procedure ALFreezeNativeViews; overload;
+procedure ALUnfreezeNativeViews(var AFrozenNativeControls: TArray<TALNativeControl>); overload;
+procedure ALUnfreezeNativeViews; overload;
 
 implementation
 
@@ -179,16 +182,48 @@ uses
   Alcinoe.FMX.FMXOverNativeContainer,
   Alcinoe.FMX.Graphics;
 
+{*}
+var
+  ALFrozenNativeControls: TArray<TALNativeControl>;
+
+{******************************************}
+function ALHasVisibleNativeControl: Boolean;
+
+  {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+  function _HasVisibleNativeControl(const AControl: TControl): Boolean;
+  begin
+    Result := false;
+    if not AControl.Visible then exit;
+    if (AControl is TALNativeControl) then Exit(True);
+    for var I := 0 to AControl.ControlsCount - 1 do begin
+      Result := _HasVisibleNativeControl(AControl.Controls[I]);
+      if Result then Exit;
+    end;
+  end;
+
+begin
+  Result := false;
+  Var LForm := ALGetActiveOrMainForm;
+  if LForm = nil then Raise Exception.Create('Error 30044A14-48AA-48F4-90BB-36C0124009EC');
+  For var I := 0 to LForm.ChildrenCount - 1 do
+    if LForm.Children[i] is TControl then begin
+      Result := _HasVisibleNativeControl(TControl(LForm.Children[i]));
+      If Result then Exit;
+    end;
+end;
+
 {*********************************************************************************}
 procedure ALFreezeNativeViews(var AFrozenNativeControls: TArray<TALNativeControl>);
 
   {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
   procedure _FreezeNativeViews(const AControl: TControl);
   begin
-    if (AControl is TALNativeControl) and
-       (TALNativeControl(AControl).FreezeNativeView) then begin
-      setlength(AFrozenNativeControls, Length(AFrozenNativeControls) + 1);
-      AFrozenNativeControls[High(AFrozenNativeControls)] := TALNativeControl(AControl);
+    if not AControl.Visible then exit;
+    if (AControl is TALNativeControl) then begin
+      If (TALNativeControl(AControl).FreezeNativeView) then begin
+        setlength(AFrozenNativeControls, Length(AFrozenNativeControls) + 1);
+        AFrozenNativeControls[High(AFrozenNativeControls)] := TALNativeControl(AControl);
+      end;
     end
     else begin
       for var I := 0 to AControl.ControlsCount - 1 do
@@ -197,12 +232,17 @@ procedure ALFreezeNativeViews(var AFrozenNativeControls: TArray<TALNativeControl
   end;
 
 begin
-  Var LForm := Screen.ActiveForm;
-  if LForm = nil then LForm := Application.MainForm;
+  Var LForm := ALGetActiveOrMainForm;
   if LForm = nil then Raise Exception.Create('Error 0B1C5551-F59D-46FA-8E9B-A10AB6A65FDE');
   For var I := 0 to LForm.ChildrenCount - 1 do
     if LForm.Children[i] is TControl then
       _FreezeNativeViews(TControl(LForm.Children[i]));
+end;
+
+{****************************}
+procedure ALFreezeNativeViews;
+begin
+  ALFreezeNativeViews(ALFrozenNativeControls);
 end;
 
 {***********************************************************************************}
@@ -212,6 +252,12 @@ begin
     if AFrozenNativeControls[I] <> nil then
       AFrozenNativeControls[I].UnFreezeNativeView;
   setlength(AFrozenNativeControls, 0);
+end;
+
+{******************************}
+procedure ALUnfreezeNativeViews;
+begin
+  ALUnfreezeNativeViews(ALFrozenNativeControls);
 end;
 
 {***********************************************************}
@@ -829,5 +875,11 @@ begin
   end;
 
 end;
+
+initialization
+  {$IF defined(DEBUG)}
+  ALLog('Alcinoe.FMX.NativeControl','initialization');
+  {$ENDIF}
+  ALFrozenNativeControls := nil;
 
 end.

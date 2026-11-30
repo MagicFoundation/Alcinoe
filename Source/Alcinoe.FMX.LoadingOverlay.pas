@@ -688,8 +688,7 @@ begin
 
   // Attach ALoadingOverlay
   if ALoadingOverlay.ParentControl = nil then begin
-    Var LForm := Screen.ActiveForm;
-    if LForm = nil then LForm := Application.MainForm;
+    Var LForm := ALGetActiveOrMainForm;
     if LForm = nil then Raise Exception.Create('Error 0B1C5551-F59D-46FA-8E9B-A10AB6A65FDE');
     LForm.Focused := nil;
     FreezeNativeViews;

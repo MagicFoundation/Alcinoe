@@ -27,6 +27,7 @@ type
   MLNCameraChangeReason = NSUInteger;
   MLNOrnamentVisibility = NSInteger;
   MLNOrnamentPosition = NSUInteger;
+  MLNUserTrackingMode = NSUInteger;
 
 const
 
@@ -49,6 +50,10 @@ const
   MLNOrnamentPositionTopRight    = 1; // Top right of the map view.
   MLNOrnamentPositionBottomLeft  = 2; // Bottom left of the map view.
   MLNOrnamentPositionBottomRight = 3; // Bottom right of the map view.
+  MLNUserTrackingModeNone = 0;
+  MLNUserTrackingModeFollow = 1;
+  MLNUserTrackingModeFollowWithHeading = 2;
+  MLNUserTrackingModeFollowWithCourse = 3;
 
 type
 
@@ -67,6 +72,7 @@ type
   PMLNCoordinateBounds = ^MLNCoordinateBounds;
 
   {***************************}
+  MLNUserLocation = interface;
   MLNCompassButton = interface;
   MLNFeature = interface;
   MLNStyle = interface;
@@ -90,6 +96,22 @@ type
   MLNMapCamera = interface;
   MLNMapView = interface;
   MLNMapViewDelegate = interface;
+
+  {*********************************************}
+  MLNUserLocationClass = interface(NSObjectClass)
+    ['{7CA2FA88-6148-4A58-B414-D390C8FEF0D1}']
+  end;
+  MLNUserLocation = interface(NSObject)
+    ['{A8E47EE7-CDB3-4C67-9172-029DDFC212B1}']
+    function location : CLLocation; cdecl;
+    //function isUpdating : BOOL; cdecl;
+    //function heading : CLHeading; cdecl;
+    //procedure setTitle(title: NSString); cdecl;
+    //function title : NSString; cdecl;
+    //procedure setSubtitle(subtitle: NSString); cdecl;
+    //function subtitle : NSString; cdecl;
+  end;
+  TMLNUserLocation = class(TOCGenericImport<MLNUserLocationClass, MLNUserLocation>)  end;
 
   {*************************************************}
   MLNCompassButtonClass = interface(UIImageViewClass)
@@ -787,18 +809,18 @@ type
     //procedure disableLocationManager; cdecl;
     //function locationManager: Pointer; cdecl;
     //procedure setLocationManager(locationManager: Pointer); cdecl;
-    //function showsUserLocation: Boolean; cdecl;
-    //procedure setShowsUserLocation(showsUserLocation: Boolean); cdecl;
+    function showsUserLocation: Boolean; cdecl;
+    procedure setShowsUserLocation(showsUserLocation: Boolean); cdecl;
     //function dynamicNavigationCameraAnimationDuration: Boolean; cdecl;
     //procedure setDynamicNavigationCameraAnimationDuration(dynamicNavigationCameraAnimationDuration: Boolean); cdecl;
     //function shouldRequestAuthorizationToUseLocationServices: Boolean; cdecl;
     //procedure setShouldRequestAuthorizationToUseLocationServices(shouldRequestAuthorizationToUseLocationServices: Boolean); cdecl;
-    //function isUserLocationVisible: Boolean; cdecl;
-    //function userLocation: MLNUserLocation; cdecl;
-    //function userTrackingMode: MLNUserTrackingMode; cdecl;
-    //procedure setUserTrackingMode(mode: MLNUserTrackingMode; animated: Boolean); cdecl; overload;
+    function isUserLocationVisible: Boolean; cdecl;
+    function userLocation: MLNUserLocation; cdecl;
+    function userTrackingMode: MLNUserTrackingMode; cdecl;
+    procedure setUserTrackingMode(mode: MLNUserTrackingMode; animated: Boolean); cdecl; overload;
     //procedure setUserTrackingMode(mode: MLNUserTrackingMode; animated: Boolean; completion: Pointer); cdecl; overload;
-    //procedure setUserTrackingMode(userTrackingMode: MLNUserTrackingMode); cdecl; overload;
+    procedure setUserTrackingMode(userTrackingMode: MLNUserTrackingMode); cdecl; overload;
     //function userLocationVerticalAlignment: MLNAnnotationVerticalAlignment; cdecl;
     //procedure setUserLocationVerticalAlignment(alignment: MLNAnnotationVerticalAlignment; animated: Boolean); cdecl; overload;
     //procedure setUserLocationVerticalAlignment(userLocationVerticalAlignment: MLNAnnotationVerticalAlignment); cdecl; overload;
@@ -882,10 +904,10 @@ type
     //function camera(camera: MLNMapCamera; shape: MLNShape; insets: UIEdgeInsets): MLNMapCamera; cdecl;
     //function cameraThatFitsShape(shape: MLNShape; direction: Double; insets: UIEdgeInsets): MLNMapCamera; cdecl;
     //function anchorPointForGesture(gesture: UIGestureRecognizer): CGPoint; cdecl;
-    //function contentInset: UIEdgeInsets; cdecl;
-    //procedure setContentInset(contentInset: UIEdgeInsets; animated: Boolean); cdecl; overload;
+    function contentInset: UIEdgeInsets; cdecl;
+    procedure setContentInset(contentInset: UIEdgeInsets; animated: Boolean); cdecl; overload;
     //procedure setContentInset(contentInset: UIEdgeInsets; animated: Boolean; completion: Pointer); cdecl; overload;
-    //procedure setContentInset(contentInset: UIEdgeInsets); cdecl; overload;
+    procedure setContentInset(contentInset: UIEdgeInsets); cdecl; overload;
     function cameraEdgeInsets: UIEdgeInsets; cdecl;
     [MethodName('convertPoint:toCoordinateFromView:')]
     function convertPoint(point: CGPoint; view: UIView): CLLocationCoordinate2D; cdecl;
@@ -955,9 +977,9 @@ type
     procedure mapViewRegionDidChangeWithReasonAnimated(mapView: MLNMapView; regionDidChangeWithReason: MLNCameraChangeReason; animated: Boolean); cdecl;
     //procedure mapViewWillStartLoadingMap(mapView: MLNMapView); cdecl;
     //procedure mapViewDidFinishLoadingMap(mapView: MLNMapView); cdecl;
-    //procedure mapViewDidFailLoadingMap(mapView: MLNMapView; withError: NSError); cdecl;
+    procedure mapViewDidFailLoadingMap(mapView: MLNMapView; withError: NSError); cdecl;
     //procedure mapViewWillStartRenderingMap(mapView: MLNMapView); cdecl;
-    //procedure mapViewDidFinishRenderingMap(mapView: MLNMapView; fullyRendered: BOOL); cdecl;
+    procedure mapViewDidFinishRenderingMap(mapView: MLNMapView; fullyRendered: Boolean); cdecl;
     //procedure mapViewWillStartRenderingFrame(mapView: MLNMapView); cdecl;
     //[MethodName('mapViewDidFinishRenderingFrame:fullyRendered:')]
     //procedure mapViewDidFinishRenderingFrameFullyRendered(mapView: MLNMapView; fullyRendered: BOOL); cdecl;
@@ -965,7 +987,7 @@ type
     //procedure mapViewDidFinishRenderingFrameFullyRenderedFrameEncodingTimeFrameRenderingTime(mapView: MLNMapView; fullyRendered: BOOL; frameEncodingTime: double; frameRenderingTime: double); cdecl;
     //[MethodName('mapViewDidFinishRenderingFrame:fullyRendered:renderingStats:')]
     //procedure mapViewDidFinishRenderingFrameFullyRenderedRenderingStats(mapView: MLNMapView; fullyRendered: BOOL; renderingStats: MLNRenderingStats); cdecl;
-    //procedure mapViewDidBecomeIdle(mapView: MLNMapView); cdecl;
+    procedure mapViewDidBecomeIdle(mapView: MLNMapView); cdecl;
     [MethodName('mapView:didFinishLoadingStyle:')]
     procedure mapViewDidFinishLoadingStyle(mapView: MLNMapView; didFinishLoadingStyle: MLNStyle); cdecl;
     //[MethodName('mapView:sourceDidChange:')]

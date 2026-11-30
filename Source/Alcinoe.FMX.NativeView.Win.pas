@@ -243,7 +243,7 @@ begin
     {$IF defined(DEBUG)}
     ALLog(Classname + '.BeforeDestroyFormHandleListener');
     {$ENDIF}
-    SetParent(Handle, NullHWnd);
+    SetParent(Handle, ContainerHandle);
   end;
 end;
 
@@ -309,7 +309,7 @@ begin
 
     var LNativeChildControls := TALNativeControl(Control).GetNativeChildControls;
     for var I := Low(LNativeChildControls) to High(LNativeChildControls) do
-      SetParent(LNativeChildControls[I].NativeView.Handle, NullHWnd);
+      SetParent(LNativeChildControls[I].NativeView.Handle, ContainerHandle);
 
     if not Winapi.Windows.DestroyWindow(FHandle) then
       RaiseLastOSError;
@@ -418,12 +418,8 @@ end;
 procedure TALWinNativeView.UpdateParent;
 begin
 
-  {$IF defined(DEBUG)}
-  ALLog(Classname + '.UpdateParent');
-  {$ENDIF}
-
   var LParentHandle: HWND;
-  if Control.Form = nil then LParentHandle := NullHWnd
+  if Control.Form = nil then LParentHandle := ContainerHandle
   else LParentHandle := GetFormHandle;
 
   var LParentControl := Control.ParentControl;
@@ -437,9 +433,14 @@ begin
   end;
 
   if GetParent(Handle) = LParentHandle then exit;
+
+  {$IF defined(DEBUG)}
+  ALLog(Classname + '.UpdateParent');
+  {$ENDIF}
+
   Winapi.Windows.SetParent(Handle, LParentHandle);
 
-  if LParentHandle <> NullHWnd then
+  if LParentHandle <> ContainerHandle then
     UpdateFrame;
 
 end;
@@ -447,27 +448,28 @@ end;
 {*************************************}
 procedure TALWinNativeView.UpdateFrame;
 begin
-  {$IF defined(DEBUG)}
-  //ALLog(Classname + '.UpdateFrame');
-  {$ENDIF}
-  var LAbsoluteRect := GetAbsoluteRect;
-  var LParentControl := Control.ParentControl;
-  while LParentControl <> nil do begin
-    if LParentControl is TALNativeControl then begin
-      if not TALNativeControl(LParentControl).HasNativeView then exit;
-      var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
-      LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
-      break;
+  If Visible then begin
+    {$IF defined(DEBUG)}
+    //ALLog(Classname + '.UpdateFrame');
+    {$ENDIF}
+    var LAbsoluteRect := GetAbsoluteRect;
+    var LParentControl := Control.ParentControl;
+    while LParentControl <> nil do begin
+      if LParentControl is TALNativeControl then begin
+        if not TALNativeControl(LParentControl).HasNativeView then exit;
+        var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
+        LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
+        break;
+      end;
+      LParentControl := LParentControl.ParentControl;
     end;
-    LParentControl := LParentControl.ParentControl;
+    var LWinBounds := TRectF.Create(
+                        LAbsoluteRect.Left * ALGetScreenScale,
+                        LAbsoluteRect.Top * ALGetScreenScale,
+                        LAbsoluteRect.Right * ALGetScreenScale,
+                        LAbsoluteRect.Bottom * ALGetScreenScale).Round;
+    SetWindowPos(Handle, 0, LWinBounds.Left, LWinBounds.Top, LWinBounds.Width, LWinBounds.Height, SWP_NOZORDER or SWP_NOACTIVATE);
   end;
-
-  var LWinBounds := TRectF.Create(
-                      LAbsoluteRect.Left * ALGetScreenScale,
-                      LAbsoluteRect.Top * ALGetScreenScale,
-                      LAbsoluteRect.Right * ALGetScreenScale,
-                      LAbsoluteRect.Bottom * ALGetScreenScale).Round;
-  SetWindowPos(Handle, 0, LWinBounds.Left, LWinBounds.Top, LWinBounds.Width, LWinBounds.Height, SWP_NOZORDER or SWP_NOACTIVATE);
 end;
 
 {**************************************}
@@ -608,11 +610,14 @@ end;
 {**********************************************************}
 procedure TALWinNativeView.SetVisible(const Value: Boolean);
 begin
+  var LNeedUpdateFrame := Value and (FVisible <> Value);
   FVisible := Value;
   if not Visible or not Control.ParentedVisible then
     ShowWindow(Handle, SW_HIDE)
   else
     ShowWindow(Handle, SW_SHOW);
+  if LNeedUpdateFrame then
+    UpdateFrame;
 end;
 
 {*******************************************************}

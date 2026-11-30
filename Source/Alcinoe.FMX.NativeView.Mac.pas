@@ -205,10 +205,6 @@ end;
 procedure TALMacNativeView.UpdateParent;
 begin
 
-  {$IF defined(DEBUG)}
-  ALLog(Classname + '.UpdateParent');
-  {$ENDIF}
-
   var LParentView: NSView;
   if Control.Form = nil then LParentView := nil
   else LParentView := GetFormView;
@@ -230,6 +226,10 @@ begin
       (LParentView <> nil) and
       (SameObjects(TNSView.Wrap(LCurrentParent), LParentView))) then exit;
 
+  {$IF defined(DEBUG)}
+  ALLog(Classname + '.UpdateParent');
+  {$ENDIF}
+
   if LCurrentParent <> nil then
     View.removeFromSuperview;
 
@@ -243,28 +243,30 @@ end;
 {*************************************}
 procedure TALMacNativeView.UpdateFrame;
 begin
-  {$IF defined(DEBUG)}
-  //ALLog(Classname + '.UpdateFrame');
-  {$ENDIF}
-  var LParentView := View.superview;
-  if LParentView = nil then exit;
-  var LAbsoluteRect := GetAbsoluteRect;
-  var LParentControl := Control.ParentControl;
-  while LParentControl <> nil do begin
-    if LParentControl is TALNativeControl then begin
-      if not TALNativeControl(LParentControl).HasNativeView then exit;
-      var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
-      LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
-      break;
+  If Visible then begin
+    {$IF defined(DEBUG)}
+    //ALLog(Classname + '.UpdateFrame');
+    {$ENDIF}
+    var LParentView := View.superview;
+    if LParentView = nil then exit;
+    var LAbsoluteRect := GetAbsoluteRect;
+    var LParentControl := Control.ParentControl;
+    while LParentControl <> nil do begin
+      if LParentControl is TALNativeControl then begin
+        if not TALNativeControl(LParentControl).HasNativeView then exit;
+        var LParentRect := TALNativeControl(LParentControl).GetNativeViewAbsoluteRect;
+        LAbsoluteRect.Offset(-LParentRect.Left, -LParentRect.Top);
+        break;
+      end;
+      LParentControl := LParentControl.ParentControl;
     end;
-    LParentControl := LParentControl.ParentControl;
+    View.setFrame(
+      ALLowerLeftCGRect(
+        LAbsoluteRect.TopLeft,
+        LAbsoluteRect.Width,
+        LAbsoluteRect.Height,
+        TNSView.Wrap(LParentView).bounds.size.height));
   end;
-  View.setFrame(
-    ALLowerLeftCGRect(
-      LAbsoluteRect.TopLeft,
-      LAbsoluteRect.Width,
-      LAbsoluteRect.Height,
-      TNSView.Wrap(LParentView).bounds.size.height));
 end;
 
 {**************************************}
@@ -348,8 +350,11 @@ end;
 {**********************************************************}
 procedure TALMacNativeView.SetVisible(const Value: Boolean);
 begin
+  var LNeedUpdateFrame := Value and (FVisible <> Value);
   FVisible := Value;
   View.setHidden(not Visible or not Control.ParentedVisible);
+  if LNeedUpdateFrame then
+    UpdateFrame;
 end;
 
 {**********************************************************}

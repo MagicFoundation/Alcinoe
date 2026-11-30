@@ -64,6 +64,28 @@ type
       public
         constructor Create; virtual;
         destructor Destroy; override;
+        /// <summary>
+        ///   Sets the owner and visual parent of the sheet to the specified control
+        ///   instead of the active form. Native view freezing and system bar color
+        ///   management are still performed at the form level, and the sheet
+        ///   remains part of the global modal sheet flow.
+        ///   <para/>
+        ///   This is particularly useful for attaching a sheet to a specific frame
+        ///   or page, allowing it to follow the visibility and lifecycle of that
+        ///   frame or page.
+        ///   <para/>
+        ///   When navigating away from the frame, the sheet can be temporarily
+        ///   removed from the sheet manager by saving its reference and setting
+        ///   TALSheetManager.Instance.CurrentSheet to nil. The saved reference
+        ///   can then be restored when returning to the frame, without having to
+        ///   recreate the sheet.
+        ///   <para/>
+        ///   The caller is responsible for managing native view freezing and
+        ///   system bar colors during this process. The sheet must not be
+        ///   transitioning or interacting with the user when it is temporarily
+        ///   detached from the manager, and no other sheet should be active
+        ///   when it is restored.
+        /// </summary>
         function SetOwnerAndParent(const AValue: TALControl): TBuilder;
         function SetWrapContentInScrollBox(const AValue: Boolean): TBuilder;
         function SetContent(const AValue: TALControl): TBuilder;
@@ -1738,8 +1760,7 @@ begin
                                            - LContainerPositionY    // < This is the total available height
                                            - Container.Margins.Top; // < the container can slide up
       if CompareValue(LVirtualKeyboardOverlapHeight, 0, TEpsilon.Position) > 0 then begin
-        var LForm := Screen.ActiveForm;
-        if LForm = nil then LForm := Application.MainForm;
+        var LForm := ALGetActiveOrMainForm;
         if LForm = nil then Raise Exception.Create('Error 4BCA940A-A899-48F3-B37B-B30049284723');
         if (LForm.Focused <> nil) and FscrollBox.IsAncestorOf(LForm.Focused) and (LForm.Focused.GetObject is TControl) then begin
 
@@ -2308,8 +2329,7 @@ begin
   var LClientWidth: Single;
   var LClientHeight: Single;
   if ASheet.ParentControl = nil then begin
-    LForm := Screen.ActiveForm;
-    if LForm = nil then LForm := Application.MainForm;
+    LForm := ALGetActiveOrMainForm;
     if LForm = nil then Raise Exception.Create('Error 0B1C5551-F59D-46FA-8E9B-A10AB6A65FDE');
     LClientWidth := LForm.ClientWidth;
     LClientHeight := LForm.ClientHeight;

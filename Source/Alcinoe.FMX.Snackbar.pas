@@ -13,7 +13,8 @@ uses
   Alcinoe.FMX.Objects,
   Alcinoe.FMX.StdCtrls,
   Alcinoe.FMX.Controls,
-  Alcinoe.FMX.NativeControl;
+  Alcinoe.FMX.NativeControl,
+  Alcinoe.FMX.FMXOverNativeContainer;
 
 type
 
@@ -92,6 +93,7 @@ type
     FMouseDownDT: TDateTime;
     FAutoDismissTimer: TALDisplayTimer;
     FContainer: TALRectangle;
+    FOverNativeContainer: TALFMXOverNativeContainer;
     FMessage: TALText;
     FActionButton: TAlButton;
     FCloseButton: TALButton;
@@ -154,9 +156,6 @@ type
     FCurrentSnackbar: TALSnackbar;
     FContainerAnimation: TALFloatAnimation;
     FQueue: TQueue<TALSnackbar>;
-    FFrozenNativeControls: TArray<TALNativeControl>;
-    procedure FreezeNativeViews;
-    procedure UnfreezeNativeViews;
     { IFreeNotification }
     procedure FreeNotification(AObject: TObject);
   protected
@@ -197,6 +196,7 @@ uses
   System.Types,
   System.DateUtils,
   FMX.Forms,
+  Alcinoe.FMX.Common,
   Alcinoe.FMX.Styles,
   Alcinoe.Common;
 
@@ -338,6 +338,7 @@ begin
   FContainer.OnMouseDown := ContainerMouseDown;
   FContainer.OnMouseUp := ContainerMouseUp;
   FContainer.Name := 'ALSnackbarContainer';
+  FOverNativeContainer := nil;
   FMessage := TALText.Create(FContainer);
   FMessage.Parent := FContainer;
   FMessage.Assign(TALSnackbarManager.Instance.DefaultMessage);
@@ -357,6 +358,8 @@ end;
 {*****************************}
 destructor TALSnackbar.Destroy;
 begin
+  If (Parent <> nil) and (FOverNativeContainer <> nil) then
+    raise Exception.Create('A snackbar hosted by a native overlay container must be destroyed by freeing its container, not the snackbar itself');
   ALFreeAndNil(FAutoDismissTimer);
   inherited;
 end;
@@ -501,7 +504,6 @@ begin
   FContainerAnimation.OnProcess := ContainerAnimationProcess;
   FContainerAnimation.OnFinish := ContainerAnimationFinish;
   FQueue := TQueue<TALSnackbar>.create;
-  Setlength(FFrozenNativeControls, 0);
 end;
 
 {************************************}
@@ -547,37 +549,9 @@ begin
   result := FInstance <> nil;
 end;
 
-{*********************************************}
-procedure TALSnackbarManager.FreezeNativeViews;
-begin
-  //For var I := Low(FFrozenNativeControls) to high(FFrozenNativeControls) do
-  //  if FFrozenNativeControls[I] <> nil then
-  //    FFrozenNativeControls[I].RemoveFreeNotify(Self);
-  //
-  //ALFreezeNativeViews(FFrozenNativeControls);
-  //
-  //For var I := Low(FFrozenNativeControls) to high(FFrozenNativeControls) do
-  //  if FFrozenNativeControls[I] <> nil then
-  //    FFrozenNativeControls[I].AddFreeNotify(Self);
-end;
-
-{***********************************************}
-procedure TALSnackbarManager.UnfreezeNativeViews;
-begin
-  //For var I := Low(FFrozenNativeControls) to high(FFrozenNativeControls) do
-  //  if FFrozenNativeControls[I] <> nil then
-  //    FFrozenNativeControls[I].RemoveFreeNotify(Self);
-  //
-  //ALUnfreezeNativeViews(FFrozenNativeControls)
-end;
-
 {**************************************************************}
 procedure TALSnackbarManager.FreeNotification(AObject: TObject);
 begin
-  For var I := low(FFrozenNativeControls) to high(FFrozenNativeControls) do
-    if FFrozenNativeControls[I] = AObject then
-      FFrozenNativeControls[I] := nil;
-
   if FCurrentSnackBar = AObject then begin
     FContainerAnimation.Enabled := False;
     FCurrentSnackBar := Nil;
@@ -621,19 +595,26 @@ procedure TALSnackbarManager.DoCloseCurrentSnackbar;
 begin
   if FCurrentSnackbar = nil then exit;
   var LCurrentSnackbar := FCurrentSnackbar;
-  LCurrentSnackbar.Visible := False;
+  if LCurrentSnackbar.FOverNativeContainer <> nil then
+    LCurrentSnackbar.FOverNativeContainer.Visible := False
+  else
+    LCurrentSnackbar.Visible := False;
   LCurrentSnackbar.FAutoDismissTimer.Enabled := False;
   FCurrentSnackbar := nil;
   FContainerAnimation.Enabled := False;
   if assigned(LCurrentSnackbar.FOnClosedRefProc) then
     LCurrentSnackbar.FOnClosedRefProc(LCurrentSnackbar);
   ProcessPendingSnackbars;
-  if not IsShowingSnackbar then
-    UnfreezeNativeViews;
   TThread.ForceQueue(nil,
     procedure
     begin
-      ALFreeAndNil(LCurrentSnackbar);
+      if LCurrentSnackbar.FOverNativeContainer <> nil then begin
+        var LContainer := LCurrentSnackbar.FOverNativeContainer;
+        LCurrentSnackbar := nil;
+        ALFreeAndNil(LContainer);
+      end
+      else
+        ALFreeAndNil(LCurrentSnackbar);
     end);
 end;
 
@@ -679,7 +660,13 @@ begin
     try
       ShowSnackbar(LSnackbar);
     Except
-      ALFreeAndNil(LSnackbar);
+      if LSnackbar.FOverNativeContainer <> nil then begin
+        var LContainer := LSnackbar.FOverNativeContainer;
+        LSnackbar := nil;
+        ALFreeAndNil(LContainer);
+      end
+      else
+        ALFreeAndNil(LSnackbar);
       Raise;
     end;
   end;
@@ -693,8 +680,7 @@ begin
   Var LForm: TCommonCustomForm;
   var LClientWidth: Single;
   if ASnackbar.ParentControl = nil then begin
-    LForm := Screen.ActiveForm;
-    if LForm = nil then LForm := Application.MainForm;
+    LForm := ALGetActiveOrMainForm;
     if LForm = nil then Raise Exception.Create('Error 0B1C5551-F59D-46FA-8E9B-A10AB6A65FDE');
     LClientWidth := LForm.ClientWidth;
   end
@@ -726,16 +712,28 @@ begin
   // Attach ASnackbar
   if ASnackbar.ParentControl = nil then begin
     LForm.Focused := nil;
-    FreezeNativeViews;
-    ASnackbar.Align := TALAlignLayout.Contents;
-    // This will defacto call LForm.Realign and ASheet.EndUpdate
-    // in TCustomForm.DoAddObject.SetUpdatingState
-    LForm.InsertComponent(ASnackbar);
-    ASnackbar.Parent := LForm;
+    if ALHasVisibleNativeControl then begin
+      ASnackbar.FOverNativeContainer := TALFMXOverNativeContainer.Create(nil);
+      ASnackbar.FOverNativeContainer.Align := TALAlignLayout.Contents;
+      ASnackbar.FOverNativeContainer.HitTest := False;
+      ASnackbar.Align := TALAlignLayout.Contents;
+      // This will defacto call ASnackbar.EndUpdate
+      // in TControl.DoAddObject.SetUpdatingState
+      ASnackbar.FOverNativeContainer.InsertComponent(ASnackbar);
+      ASnackbar.Parent := ASnackbar.FOverNativeContainer;
+      LForm.InsertComponent(ASnackbar.FOverNativeContainer);
+      ASnackbar.FOverNativeContainer.Parent := LForm;
+    end
+    else begin
+      ASnackbar.Align := TALAlignLayout.Contents;
+      // This will defacto call LForm.Realign and ASnackbar.EndUpdate
+      // in TCustomForm.DoAddObject.SetUpdatingState
+      LForm.InsertComponent(ASnackbar);
+      ASnackbar.Parent := LForm;
+    end;
   end
   else begin
     ASnackbar.ParentControl.ResetFocus;
-    FreezeNativeViews;
     ASnackbar.Align := TALAlignLayout.Contents;
     ASnackbar.EndUpdate;
   end;

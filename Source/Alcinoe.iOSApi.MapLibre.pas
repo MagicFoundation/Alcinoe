@@ -71,7 +71,7 @@ type
   end;
   PMLNCoordinateBounds = ^MLNCoordinateBounds;
 
-  {***************************}
+  {**************************}
   MLNUserLocation = interface;
   MLNCompassButton = interface;
   MLNFeature = interface;

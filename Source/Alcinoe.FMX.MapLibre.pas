@@ -2017,7 +2017,7 @@ begin
   inherited; // This can call CreateNativeView
 end;
 
-{***************************************************************************************************}
+{*****************************************************************************************}
 constructor TALMapLibre.Create(AOwner: TComponent; const ACameraPosition: TCameraPosition);
 begin
   FHasInitialCameraPosition := True;
@@ -2131,7 +2131,7 @@ begin
     NativeView.ApplyStyle;
 end;
 
-{*******************************************************}
+{****************************************************************}
 procedure TALMapLibre.SetShowsUserLocation(const AValue: Boolean);
 begin
   FShowsUserLocation := AValue;
@@ -2139,7 +2139,7 @@ begin
     NativeView.ApplyUserLocation;
 end;
 
-{*******************************************************}
+{*************************************************************************}
 procedure TALMapLibre.SetUserTrackingMode(const AValue: TUserTrackingMode);
 begin
   FUserTrackingMode := AValue;
@@ -2160,7 +2160,7 @@ begin
     NativeView.ApplyCompass;
 end;
 
-{*************************************************}
+{**********************************************************************************************************}
 function TALMapLibre.RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
 begin
   if NativeView <> nil then
@@ -2169,7 +2169,7 @@ begin
     Result := False;
 end;
 
-{*******************************************************************************************************}
+{************************************************************************************************************************************}
 procedure TALMapLibre.SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
 begin
   if NativeView <> nil then
@@ -2461,7 +2461,7 @@ begin
   FMapLibreView := AMapLibreView;
 end;
 
-{******************************************************************************************************}
+{*******************************************************************************************************}
 procedure TALAndroidMapLibreView.TOnDidFailLoadingMapListener.onDidFailLoadingMap(errorMessage: JString);
 begin
   {$IF defined(DEBUG)}
@@ -2663,7 +2663,7 @@ begin
   FMapLibreView := AMapLibreView;
 end;
 
-{*************************************************************************}
+{**************************************************************************************}
 procedure TALAndroidMapLibreView.TOnMoveListener.onMove(detector: JMoveGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2673,7 +2673,7 @@ begin
     FMapLibreView.Control.FOnMove(FMapLibreView.Control);
 end;
 
-{******************************************************************************}
+{*******************************************************************************************}
 procedure TALAndroidMapLibreView.TOnMoveListener.onMoveBegin(detector: JMoveGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2683,7 +2683,7 @@ begin
     FMapLibreView.Control.FOnMoveBegin(FMapLibreView.Control);
 end;
 
-{****************************************************************************}
+{*****************************************************************************************}
 procedure TALAndroidMapLibreView.TOnMoveListener.onMoveEnd(detector: JMoveGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2700,7 +2700,7 @@ begin
   FMapLibreView := AMapLibreView;
 end;
 
-{*****************************************************************************}
+{********************************************************************************************}
 procedure TALAndroidMapLibreView.TOnRotateListener.onRotate(detector: JRotateGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2710,7 +2710,7 @@ begin
     FMapLibreView.Control.FOnRotate(FMapLibreView.Control);
 end;
 
-{**********************************************************************************}
+{*************************************************************************************************}
 procedure TALAndroidMapLibreView.TOnRotateListener.onRotateBegin(detector: JRotateGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2720,7 +2720,7 @@ begin
     FMapLibreView.Control.FOnRotateBegin(FMapLibreView.Control);
 end;
 
-{********************************************************************************}
+{***********************************************************************************************}
 procedure TALAndroidMapLibreView.TOnRotateListener.onRotateEnd(detector: JRotateGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2737,7 +2737,7 @@ begin
   FMapLibreView := AMapLibreView;
 end;
 
-{***************************************************************************}
+{*************************************************************************************************}
 procedure TALAndroidMapLibreView.TOnScaleListener.onScale(detector: JStandardScaleGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2747,7 +2747,7 @@ begin
     FMapLibreView.Control.FOnScale(FMapLibreView.Control);
 end;
 
-{********************************************************************************}
+{******************************************************************************************************}
 procedure TALAndroidMapLibreView.TOnScaleListener.onScaleBegin(detector: JStandardScaleGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -2757,7 +2757,7 @@ begin
     FMapLibreView.Control.FOnScaleBegin(FMapLibreView.Control);
 end;
 
-{******************************************************************************}
+{****************************************************************************************************}
 procedure TALAndroidMapLibreView.TOnScaleListener.onScaleEnd(detector: JStandardScaleGestureDetector);
 begin
   {$IF defined(DEBUG)}
@@ -3027,7 +3027,7 @@ begin
   inherited;
 end;
 
-{***********************************************************}
+{*********************************************************************************************************************}
 function TALAndroidMapLibreView.RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
 begin
   If FMaplibreMap = nil then raise Exception.Create('MapLibre is not initialized');
@@ -3051,7 +3051,7 @@ begin
   Result := True;
 end;
 
-{******************************************************************************************************************}
+{***********************************************************************************************************************************************}
 procedure TALAndroidMapLibreView.SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
 begin
   If FMaplibreMap = nil then raise Exception.Create('MapLibre is not initialized');
@@ -3844,7 +3844,7 @@ begin
   end;
 end;
 
-{************************************************}
+{*************************************************}
 procedure TALAndroidMapLibreView.ApplyUserLocation;
 begin
   if FMaplibreMap = nil then Exit;
@@ -4382,7 +4382,7 @@ begin
   Result := TALMapLibre(inherited Control);
 end;
 
-{*******************************************************}
+{*****************************************************************************************************************}
 function TALIosMapLibreView.RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
 begin
   Result := False;
@@ -4398,7 +4398,7 @@ begin
   Result := True;
 end;
 
-{**************************************************************************************************************}
+{*******************************************************************************************************************************************}
 procedure TALIosMapLibreView.SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
 begin
   var LCoordinate: CLLocationCoordinate2D;
@@ -5239,13 +5239,13 @@ begin
   Result := TALMapLibre(inherited Control);
 end;
 
-{*******************************************************}
+{*****************************************************************************************************************}
 function TALMacMapLibreView.RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
 begin
   Result := False; // Not implemented on macOS
 end;
 
-{**************************************************************************************************************}
+{*******************************************************************************************************************************************}
 procedure TALMacMapLibreView.SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
 begin
   // Dummy
@@ -5724,13 +5724,13 @@ begin
             ''';
 end;
 
-{*******************************************************}
+{*****************************************************************************************************************}
 function TALWinMapLibreView.RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
 begin
   Result := False; // Not implemented on Windows
 end;
 
-{**************************************************************************************************************}
+{*******************************************************************************************************************************************}
 procedure TALWinMapLibreView.SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
 begin
   if not FMapReady then raise Exception.Create('MapLibre is not initialized');
@@ -6194,227 +6194,227 @@ begin
   var LCompleted := False;
   var LResult := '';
   EvaluateJavaScript(
-    '''
-    (function() {
-      const map = window.map;
-      const center = map.getCenter();
-      const padding = map.getPadding();
-      return {
-        bearing: map.getBearing(),
-        padding: [
-          padding.left,
-          padding.top,
-          padding.right,
-          padding.bottom
-        ],
-        roll: map.getRoll(),
-        target: [center.lat, center.lng],
-        tilt: map.getPitch(),
-        zoom: map.getZoom()
-      };
-    })()
-    ''',
-    procedure(const AResult: String)
-    begin
-      LResult := AResult;
-      LCompleted := True;
-    end);
+        '''
+        (function() {
+          const map = window.map;
+          const center = map.getCenter();
+          const padding = map.getPadding();
+          return {
+            bearing: map.getBearing(),
+            padding: [
+              padding.left,
+              padding.top,
+              padding.right,
+              padding.bottom
+            ],
+            roll: map.getRoll(),
+            target: [center.lat, center.lng],
+            tilt: map.getPitch(),
+            zoom: map.getZoom()
+          };
+        })()
+        ''',
+        procedure(const AResult: String)
+        begin
+          LResult := AResult;
+          LCompleted := True;
+        end);
 
-  var LForm := ALGetActiveOrMainForm;
-  if LForm <> nil then Winapi.Windows.EnableWindow(WindowHandleToPlatform(LForm.Handle).Wnd, False);
-  try
-    while not LCompleted do
-      Application.ProcessMessages;
-  finally
-    if LForm <> nil then Winapi.Windows.EnableWindow(WindowHandleToPlatform(LForm.Handle).Wnd, True);
-  end;
+      var LForm := ALGetActiveOrMainForm;
+      if LForm <> nil then Winapi.Windows.EnableWindow(WindowHandleToPlatform(LForm.Handle).Wnd, False);
+      try
+        while not LCompleted do
+          Application.ProcessMessages;
+      finally
+        if LForm <> nil then Winapi.Windows.EnableWindow(WindowHandleToPlatform(LForm.Handle).Wnd, True);
+      end;
 
-  if (LResult = '') or (LResult = 'null') then raise Exception.Create('Invalid JavaScript result');
-  var LJSON := TALJsonDocumentW.CreateFromJSONString(LResult);
-  try
-    Result.bearing := LJSON.GetChildNode('bearing').Float;
-    var LPadding := LJSON.GetChildNode('padding');
-    Result.padding := TALRectD.Create(
-                        LPadding.ChildNodes[0].Float, // Left
-                        LPadding.ChildNodes[1].Float, // Top
-                        LPadding.ChildNodes[2].Float, // Right
-                        LPadding.ChildNodes[3].Float); // Bottom
-    Result.roll := LJSON.GetChildNode('roll').Float;
-    var LTarget := LJSON.GetChildNode('target');
-    Result.target := TALLatLng.Create(
-                       LTarget.ChildNodes[0].Float, // Latitude
-                       LTarget.ChildNodes[1].Float); // Longitude
-    Result.tilt := LJSON.GetChildNode('tilt').Float;
-    Result.zoom := LJSON.GetChildNode('zoom').Float;
-  finally
-    ALFreeAndNil(LJSON);
-  end;
-end;
-
-{**************************************}
-procedure TALWinMapLibreView.ApplyStyle;
-begin
-  if FMapReady then begin
-    var LStyle: string;
-    if Control.StyleJSON <> '' then LStyle := Control.StyleJSON
-    else if Control.StyleURL <> '' then LStyle := '"' + ALJAvascriptEncode(Control.StyleURL) + '"'
-    else Exit;
-    FStyleLoaded := False;
-    EvaluateJavaScript('window.styleLoadState = ''loading''; window.map.setStyle('+Lstyle+');');
-  end
-  else if not IsWebView2Ready then begin
-    LoadData(
-      '', // ABaseUrl
-      GetHtml, // AData
-      'text/html', // AMimeType
-      'UTF-8'); // AEncoding
-  end
-  else
-    FApplyStyleWhenMapReady := True;
-end;
-
-{****************************************}
-procedure TALWinMapLibreView.ApplyCompass;
-begin
-  // Called again on 'map-ready'
-  if not FMapReady then Exit;
-  {$IF defined(DEBUG)}
-  ALLog('TALWinMapLibreView.ApplyCompass');
-  {$ENDIF}
-  var LCompass := Control.Compass;
-
-  var LPosition: String;
-  case LCompass.Gravity of
-    TALMapLibre.TOrnamentGravity.TopLeft: LPosition := 'top-left';
-    TALMapLibre.TOrnamentGravity.TopRight: LPosition := 'top-right';
-    TALMapLibre.TOrnamentGravity.BottomLeft: LPosition := 'bottom-left';
-    TALMapLibre.TOrnamentGravity.BottomRight: LPosition := 'bottom-right';
-    else raise Exception.Create('Error 5C8E1A3F-7B2D-4E96-A0F4-3D9B6E1C7A52');
-  end;
-
-  var LImage := '';
-  if LCompass.Enabled and (LCompass.ResourceName <> '') then begin
-    var LBitmap := ALCreateBitmapFromResource(
-                     LCompass.ResourceName, // const AResourceName: String;
-                     nil, // const AResourceStream: TStream;
-                     '', // const AMaskResourceName: String;
-                     ALGetScreenScale, // const AScale: Single;
-                     TRectF.Empty, // const ASrcRect: TRectF; // In source image coordinates (real pixels). Use TRectF.Empty to use the full image
-                     LCompass.Width, LCompass.Height, // const W, H: single;
-                     True, // const AApplyMetadataOrientation: Boolean;
-                     TALImageWrapMode.fit, // const AWrapMode: TALImageWrapMode;
-                     TpointF.Create(0.5,0.5), // const ACropCenter: TpointF;
-                     TalphaColors.null, // const ATintColor: TalphaColor;
-                     0, // const ABlurRadius: single;
-                     0, // const AXRadius: Single;
-                     0); // const AYRadius: Single): TALBitmap;
-    try
-      LImage := ALBitmapToBase64(LBitmap, 'PNG', 100);
-    finally
-      ALFreeAndNilBitmap(LBitmap);
+      if (LResult = '') or (LResult = 'null') then raise Exception.Create('Invalid JavaScript result');
+      var LJSON := TALJsonDocumentW.CreateFromJSONString(LResult);
+      try
+        Result.bearing := LJSON.GetChildNode('bearing').Float;
+        var LPadding := LJSON.GetChildNode('padding');
+        Result.padding := TALRectD.Create(
+                            LPadding.ChildNodes[0].Float, // Left
+                            LPadding.ChildNodes[1].Float, // Top
+                            LPadding.ChildNodes[2].Float, // Right
+                            LPadding.ChildNodes[3].Float); // Bottom
+        Result.roll := LJSON.GetChildNode('roll').Float;
+        var LTarget := LJSON.GetChildNode('target');
+        Result.target := TALLatLng.Create(
+                           LTarget.ChildNodes[0].Float, // Latitude
+                           LTarget.ChildNodes[1].Float); // Longitude
+        Result.tilt := LJSON.GetChildNode('tilt').Float;
+        Result.zoom := LJSON.GetChildNode('zoom').Float;
+      finally
+        ALFreeAndNil(LJSON);
+      end;
     end;
-  end;
 
-  // The compass is the compass button of a maplibregl.NavigationControl,
-  // wrapped in a custom control to be able to style its container.
-  EvaluateJavaScript(
-    '(function() {' +
-      'const map = window.map;' +
-      'if (window.compassControl) {' +
-        'map.removeControl(window.compassControl);' +
-        'window.compassControl = null;' +
-      '}' +
-      'if (!' + ALJsonEncodeBooleanW(LCompass.Enabled) + ') return;' +
-      'const fadeFacingNorth = ' + ALJsonEncodeBooleanW(LCompass.FadeFacingNorth) + ';' +
-      'const image = ' + ALJsonEncodeTextW(LImage) + ';' +
-      'const width = ' + ALJsonEncodeFloatW(LCompass.Width, TALJSONInterchangeFormat.icfStandardJson) + ';' +
-      'const height = ' + ALJsonEncodeFloatW(LCompass.Height, TALJSONInterchangeFormat.icfStandardJson) + ';' +
-      'const margin = "' + ALJsonEncodeFloatW(LCompass.Margins.Top, TALJSONInterchangeFormat.icfStandardJson) + 'px ' +
-                           ALJsonEncodeFloatW(LCompass.Margins.Right, TALJSONInterchangeFormat.icfStandardJson) + 'px ' +
-                           ALJsonEncodeFloatW(LCompass.Margins.Bottom, TALJSONInterchangeFormat.icfStandardJson) + 'px ' +
-                           ALJsonEncodeFloatW(LCompass.Margins.Left, TALJSONInterchangeFormat.icfStandardJson) + 'px";' +
-      'const nav = new maplibregl.NavigationControl({showCompass: true, showZoom: false, visualizePitch: false});' +
-      'window.compassControl = {' +
-        'onAdd: function(m) {' +
-          'const el = nav.onAdd(m);' +
-          'el.style.margin = margin;' +
-          'const compassButton = el.querySelector(".maplibregl-ctrl-compass");' +
-          'if (compassButton) {' +
-            'compassButton.addEventListener("click", function() {' +
-              'window.chrome.webview.postMessage(JSON.stringify({type: "compass-click"}));' +
-            '}, true);' +
+    {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+    procedure TALWinMapLibreView.ApplyStyle;
+    begin
+      if FMapReady then begin
+        var LStyle: string;
+        if Control.StyleJSON <> '' then LStyle := Control.StyleJSON
+        else if Control.StyleURL <> '' then LStyle := '"' + ALJAvascriptEncode(Control.StyleURL) + '"'
+        else Exit;
+        FStyleLoaded := False;
+        EvaluateJavaScript('window.styleLoadState = ''loading''; window.map.setStyle('+Lstyle+');');
+      end
+      else if not IsWebView2Ready then begin
+        LoadData(
+          '', // ABaseUrl
+          GetHtml, // AData
+          'text/html', // AMimeType
+          'UTF-8'); // AEncoding
+      end
+      else
+        FApplyStyleWhenMapReady := True;
+    end;
+
+    {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+    procedure TALWinMapLibreView.ApplyCompass;
+    begin
+      // Called again on 'map-ready'
+      if not FMapReady then Exit;
+      {$IF defined(DEBUG)}
+      ALLog('TALWinMapLibreView.ApplyCompass');
+      {$ENDIF}
+      var LCompass := Control.Compass;
+
+      var LPosition: String;
+      case LCompass.Gravity of
+        TALMapLibre.TOrnamentGravity.TopLeft: LPosition := 'top-left';
+        TALMapLibre.TOrnamentGravity.TopRight: LPosition := 'top-right';
+        TALMapLibre.TOrnamentGravity.BottomLeft: LPosition := 'bottom-left';
+        TALMapLibre.TOrnamentGravity.BottomRight: LPosition := 'bottom-right';
+        else raise Exception.Create('Error 5C8E1A3F-7B2D-4E96-A0F4-3D9B6E1C7A52');
+      end;
+
+      var LImage := '';
+      if LCompass.Enabled and (LCompass.ResourceName <> '') then begin
+        var LBitmap := ALCreateBitmapFromResource(
+                         LCompass.ResourceName, // const AResourceName: String;
+                         nil, // const AResourceStream: TStream;
+                         '', // const AMaskResourceName: String;
+                         ALGetScreenScale, // const AScale: Single;
+                         TRectF.Empty, // const ASrcRect: TRectF; // In source image coordinates (real pixels). Use TRectF.Empty to use the full image
+                         LCompass.Width, LCompass.Height, // const W, H: single;
+                         True, // const AApplyMetadataOrientation: Boolean;
+                         TALImageWrapMode.fit, // const AWrapMode: TALImageWrapMode;
+                         TpointF.Create(0.5,0.5), // const ACropCenter: TpointF;
+                         TalphaColors.null, // const ATintColor: TalphaColor;
+                         0, // const ABlurRadius: single;
+                         0, // const AXRadius: Single;
+                         0); // const AYRadius: Single): TALBitmap;
+        try
+          LImage := ALBitmapToBase64(LBitmap, 'PNG', 100);
+        finally
+          ALFreeAndNilBitmap(LBitmap);
+        end;
+      end;
+
+      // The compass is the compass button of a maplibregl.NavigationControl,
+      // wrapped in a custom control to be able to style its container.
+      EvaluateJavaScript(
+        '(function() {' +
+          'const map = window.map;' +
+          'if (window.compassControl) {' +
+            'map.removeControl(window.compassControl);' +
+            'window.compassControl = null;' +
           '}' +
-          'if (image !== "") {' +
-            'el.style.background = "transparent";' +
-            'el.style.boxShadow = "none";' +
-            'const button = el.querySelector(".maplibregl-ctrl-compass");' +
-            'if (button) {' +
-              'button.style.width = width + "px";' +
-              'button.style.height = height + "px";' +
-              'button.style.background = "transparent";' +
+          'if (!' + ALJsonEncodeBooleanW(LCompass.Enabled) + ') return;' +
+          'const fadeFacingNorth = ' + ALJsonEncodeBooleanW(LCompass.FadeFacingNorth) + ';' +
+          'const image = ' + ALJsonEncodeTextW(LImage) + ';' +
+          'const width = ' + ALJsonEncodeFloatW(LCompass.Width, TALJSONInterchangeFormat.icfStandardJson) + ';' +
+          'const height = ' + ALJsonEncodeFloatW(LCompass.Height, TALJSONInterchangeFormat.icfStandardJson) + ';' +
+          'const margin = "' + ALJsonEncodeFloatW(LCompass.Margins.Top, TALJSONInterchangeFormat.icfStandardJson) + 'px ' +
+                               ALJsonEncodeFloatW(LCompass.Margins.Right, TALJSONInterchangeFormat.icfStandardJson) + 'px ' +
+                               ALJsonEncodeFloatW(LCompass.Margins.Bottom, TALJSONInterchangeFormat.icfStandardJson) + 'px ' +
+                               ALJsonEncodeFloatW(LCompass.Margins.Left, TALJSONInterchangeFormat.icfStandardJson) + 'px";' +
+          'const nav = new maplibregl.NavigationControl({showCompass: true, showZoom: false, visualizePitch: false});' +
+          'window.compassControl = {' +
+            'onAdd: function(m) {' +
+              'const el = nav.onAdd(m);' +
+              'el.style.margin = margin;' +
+              'const compassButton = el.querySelector(".maplibregl-ctrl-compass");' +
+              'if (compassButton) {' +
+                'compassButton.addEventListener("click", function() {' +
+                  'window.chrome.webview.postMessage(JSON.stringify({type: "compass-click"}));' +
+                '}, true);' +
+              '}' +
+              'if (image !== "") {' +
+                'el.style.background = "transparent";' +
+                'el.style.boxShadow = "none";' +
+                'const button = el.querySelector(".maplibregl-ctrl-compass");' +
+                'if (button) {' +
+                  'button.style.width = width + "px";' +
+                  'button.style.height = height + "px";' +
+                  'button.style.background = "transparent";' +
+                '}' +
+                'const icon = el.querySelector(".maplibregl-ctrl-icon");' +
+                'if (icon) {' +
+                  'icon.style.backgroundImage = "url(data:image/png;base64," + image + ")";' +
+                  'icon.style.backgroundSize = "contain";' +
+                  'icon.style.backgroundRepeat = "no-repeat";' +
+                  'icon.style.backgroundPosition = "center";' +
+                '}' +
+              '}' +
+              'if (fadeFacingNorth) {' +
+                'el.style.transition = "opacity 0.3s";' +
+                'this._update = function() {' +
+                  'const north = Math.abs(m.getBearing()) < 0.01;' +
+                  'el.style.opacity = north ? "0" : "1";' +
+                  'el.style.pointerEvents = north ? "none" : "auto";' +
+                '};' +
+                'm.on("rotate", this._update);' +
+                'this._update();' +
+              '}' +
+              'return el;' +
+            '},' +
+            'onRemove: function(m) {' +
+              'if (this._update) m.off("rotate", this._update);' +
+              'nav.onRemove();' +
             '}' +
-            'const icon = el.querySelector(".maplibregl-ctrl-icon");' +
-            'if (icon) {' +
-              'icon.style.backgroundImage = "url(data:image/png;base64," + image + ")";' +
-              'icon.style.backgroundSize = "contain";' +
-              'icon.style.backgroundRepeat = "no-repeat";' +
-              'icon.style.backgroundPosition = "center";' +
-            '}' +
-          '}' +
-          'if (fadeFacingNorth) {' +
-            'el.style.transition = "opacity 0.3s";' +
-            'this._update = function() {' +
-              'const north = Math.abs(m.getBearing()) < 0.01;' +
-              'el.style.opacity = north ? "0" : "1";' +
-              'el.style.pointerEvents = north ? "none" : "auto";' +
-            '};' +
-            'm.on("rotate", this._update);' +
-            'this._update();' +
-          '}' +
-          'return el;' +
-        '},' +
-        'onRemove: function(m) {' +
-          'if (this._update) m.off("rotate", this._update);' +
-          'nav.onRemove();' +
-        '}' +
-      '};' +
-      'map.addControl(window.compassControl, "' + LPosition + '");' +
-    '})();');
-end;
+          '};' +
+          'map.addControl(window.compassControl, "' + LPosition + '");' +
+        '})();');
+    end;
 
-{*********************************************}
-procedure TALWinMapLibreView.ApplyUserLocation;
-begin
-  // Not implemented on Windows
-end;
+    {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+    procedure TALWinMapLibreView.ApplyUserLocation;
+    begin
+      // Not implemented on Windows
+    end;
 
-{*******************************************************************}
-procedure TALWinMapLibreView.ShowLoadingSpinner(const AHTML: String);
-begin
-  if not FMapReady then raise Exception.Create('MapLibre is not initialized');
-  EvaluateJavaScript(
-    '''
-    (function() {
-      let container = document.getElementById('loadingSpinner');
-      if (container) container.remove();
-      container = document.createElement('div');
-      container.id = 'loadingSpinner';
-      container.innerHTML = "
-    '''
-    + ALJavaScriptEncode(AHTML) +
-    '''
-    ";
-      document.body.appendChild(container);
-      // Scripts inserted with innerHTML are never executed: recreate them
-      // so that JavaScript-driven animations work as well.
-      container.querySelectorAll('script').forEach(function(oldScript) {
-        const newScript = document.createElement('script');
-        for (const attr of oldScript.attributes)
-          newScript.setAttribute(attr.name, attr.value);
-        newScript.textContent = oldScript.textContent;
-        oldScript.replaceWith(newScript);
-      });
-    })();
+    {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+    procedure TALWinMapLibreView.ShowLoadingSpinner(const AHTML: String);
+    begin
+      if not FMapReady then raise Exception.Create('MapLibre is not initialized');
+      EvaluateJavaScript(
+        '''
+        (function() {
+          let container = document.getElementById('loadingSpinner');
+          if (container) container.remove();
+          container = document.createElement('div');
+          container.id = 'loadingSpinner';
+          container.innerHTML = "
+        '''
+        + ALJavaScriptEncode(AHTML) +
+        '''
+        ";
+          document.body.appendChild(container);
+          // Scripts inserted with innerHTML are never executed: recreate them
+          // so that JavaScript-driven animations work as well.
+          container.querySelectorAll('script').forEach(function(oldScript) {
+            const newScript = document.createElement('script');
+            for (const attr of oldScript.attributes)
+              newScript.setAttribute(attr.name, attr.value);
+            newScript.textContent = oldScript.textContent;
+            oldScript.replaceWith(newScript);
+          });
+        })();
     ''');
 end;
 

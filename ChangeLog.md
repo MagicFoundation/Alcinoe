@@ -1,3 +1,32 @@
+## 30/11/2026
+
+- Extended `TALMapLibre` with an initial-camera-position constructor, animated
+  `SetCenterCoordinate`, `EstimateViewportBounds`, and `IsStyleLoaded`.
+- Added MapLibre user-location display and tracking on Android and iOS through
+  `ShowsUserLocation`, `UserTrackingMode`, and `RecenterOnUserLocation`.
+  Location permission must already be granted by the application.
+- Added MapLibre rendering, idle, load-failure, compass-click, and move/rotate/scale
+  gesture events, with corresponding Android and iOS API bindings.
+- Updated MapLibre click handling so symbol clicks take precedence over map
+  clicks; geographic map clicks remain available while a style is loading.
+- Corrected `TALMapLibre.GetViewportBounds` on Android, iOS, and Windows:
+  `Top` now contains the northern latitude and `Bottom` the southern latitude.
+  Update callers that relied on the previous south/north ordering.
+- Improved `TALFMXOverNativeContainer` rendering performance by clearing its
+  bitmap through the canvas, and refined Android, iOS, and macOS hit testing
+  so non-interactive areas allow input to reach underlying native views.
+- Updated `TALSnackbar` to use a native overlay container when needed, with
+  safer ownership, deferred destruction, attachment-failure cleanup, and
+  handling of snackbars closed from their shown callback.
+- Improved native-view lifecycle handling: refresh geometry when showing a
+  hidden view and preserve Windows child handles while detached from a form.
+- Added `ALHasVisibleNativeControl` and parameterless `ALFreezeNativeViews` /
+  `ALUnfreezeNativeViews` overloads; freezing skips invisible controls and
+  the global freeze list no longer retains destroyed controls.
+- Added `ALGetActiveOrMainForm` to `Alcinoe.FMX.Common` and `TALLatLng.IsValid`
+  to `Alcinoe.Common`.
+- Made `TALDynamicListBox.HasActiveScrollEngines` public.
+
 ## 06/11/2026
 
 - Added support for Delphi 13.2. For older Delphi versions, please use a 

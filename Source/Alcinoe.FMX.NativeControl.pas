@@ -304,6 +304,9 @@ end;
 {**********************************}
 destructor TALNativeControl.Destroy;
 begin
+  for var I := Low(ALFrozenNativeControls) to High(ALFrozenNativeControls) do
+    if ALFrozenNativeControls[I] = Self then
+      ALFrozenNativeControls[I] := nil;
   {$IF defined(android)}
   TMessageManager.DefaultManager.Unsubscribe(TApplicationEventMessage, ApplicationEventHandler);
   {$ENDIF}

@@ -2571,6 +2571,20 @@ begin
   {$IF defined(DEBUG)}
   ALLog('TALAndroidMapLibreView.TOnCameraIdleListener.onCameraIdle');
   {$ENDIF}
+  // We intentionally use MapLibreMap's OnCameraMoveStartedListener,
+  // OnCameraMoveListener and OnCameraIdleListener instead of MapView's
+  // OnCameraWillChangeListener, OnCameraIsChangingListener and
+  // OnCameraDidChangeListener.
+  //
+  // During testing, the MapView listeners triggered multiple camera
+  // change begin/end events within a single gesture, while
+  // OnCameraIsChanging was never called. The MapLibreMap listeners
+  // provide a more consistent camera movement lifecycle.
+  //
+  // However, onCameraIdle does not necessarily mean that the camera
+  // position has changed. For example, setting UserTrackingMode to None
+  // may trigger OnCameraDidChange on Android, whereas the equivalent
+  // iOS region change callback is not triggered.
   if Assigned(FMapLibreView.Control.FOnCameraDidChange) then
     FMapLibreView.Control.FOnCameraDidChange(FMapLibreView.Control);
 end;

@@ -627,7 +627,7 @@ quickly without dealing with per-platform quirks like
 FileProvider URIs, picker filters, or temporary file management.
 Learn more at [Demos/ALFmxMediaPicker](https://github.com/MagicFoundation/Alcinoe/tree/master/Demos/ALFmxMediaPicker)
 
-<img src="https://github.com/MagicFoundation/Alcinoe/blob/master/References/DocImages/mediapicker.png?raw=true" alt="mediapicker" />
+<img src="https://github.com/MagicFoundation/Alcinoe/blob/master/References/DocImages/mediapicker.jpg?raw=true" alt="mediapicker" width="800" style="width:800px;" />
 <br/>
 
   

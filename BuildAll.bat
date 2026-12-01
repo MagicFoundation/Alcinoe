@@ -546,6 +546,10 @@ SET FileName=%ALBaseDir%\Demos\AllDemos.groupproj.local
 if exist "%FileName%" del "%FileName%" /s >nul
 if exist "%FileName%" EXIT /B 1
 
+SET FileName=%ALBaseDir%\Tools\AllTools.groupproj.local
+if exist "%FileName%" del "%FileName%" /s >nul
+if exist "%FileName%" EXIT /B 1
+
 if "%ALBuildDemos%"=="Y" (
   echo Copy %ALBaseDir%\Demos to %ALBaseDir%\Compiled\Demos
   xcopy "%ALBaseDir%\Demos" "%ALBaseDir%\Compiled\Demos\" /s >nul

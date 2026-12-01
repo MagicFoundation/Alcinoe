@@ -1252,7 +1252,7 @@ Learn more at [Source/Alcinoe.JSONDoc.pas](https://github.com/MagicFoundation/Al
 ImageMagick Wrapper for Delphi
 ==============================
 
-<img src="https://github.com/MagicFoundation/Alcinoe/blob/master/References/DocImages/imagemagick.png?raw=true"/>
+<img src="https://github.com/MagicFoundation/Alcinoe/blob/master/References/DocImages/imagemagick.avif?raw=true" width="800" style="width:800px;" />
 
 Use **ImageMagick®** to create, edit, compose, or convert bitmap 
 images. It supports over 200 image formats, including **PNG**, 

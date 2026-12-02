@@ -647,13 +647,13 @@ type
     class property Instance: TALGraphicThreadPool read GetInstance;
     class function HasInstance: Boolean; inline;
   public
-    procedure ExecuteProc(
+    procedure Execute(
                 const AProc: TALWorkerThreadRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); override;
-    procedure ExecuteProc(
+    procedure Execute(
                 const AProc: TALWorkerThreadObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
@@ -9966,7 +9966,7 @@ begin
 end;
 
 {*****************************************}
-procedure TALGraphicThreadPool.ExecuteProc(
+procedure TALGraphicThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
@@ -9995,12 +9995,12 @@ begin
       end;
     end);
   {$ELSE}
-  inherited ExecuteProc(AProc, AContext, APriority, AGetPriorityFunc, AAsync);
+  inherited Execute(AProc, AContext, APriority, AGetPriorityFunc, AAsync);
   {$endif}
 end;
 
 {*****************************************}
-procedure TALGraphicThreadPool.ExecuteProc(
+procedure TALGraphicThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
@@ -10029,7 +10029,7 @@ begin
       end;
     end);
   {$ELSE}
-  inherited ExecuteProc(AProc, AContext, APriority, AGetPriorityFunc, AAsync);
+  inherited Execute(AProc, AContext, APriority, AGetPriorityFunc, AAsync);
   {$endif}
 end;
 

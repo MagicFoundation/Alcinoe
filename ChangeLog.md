@@ -1,3 +1,7 @@
+## 02/12/2026
+
+- Renamed TALWorkerThreadPool.ExecuteProc to TALWorkerThreadPool.Execute.
+
 ## 30/11/2026
 
 - Extended `TALMapLibre` with an initial-camera-position constructor, animated

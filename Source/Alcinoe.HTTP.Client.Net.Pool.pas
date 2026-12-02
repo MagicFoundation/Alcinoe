@@ -440,7 +440,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -467,7 +467,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -492,7 +492,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -515,7 +515,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -623,7 +623,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -650,7 +650,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -675,7 +675,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
@@ -698,7 +698,7 @@ procedure TALNetHttpClientPool.Get(
             const AHeaders: TNetHeaders = nil;
             const AAsync: Boolean = True);
 begin
-  ExecuteProc(
+  Execute(
     DoGet, // const AProc: TALWorkerThreadProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,

@@ -4272,7 +4272,7 @@ begin
   var LContext := TPreviewDownloadContext(AContext);
   if LContext.FOwner = nil then exit;
   LContext.ResourceStream := AContentStream;
-  TALGraphicThreadPool.Instance.ExecuteProc(
+  TALGraphicThreadPool.Instance.Execute(
     CreateBufDrawable, // const AProc: TALWorkerThreadProc;
     LContext, // const AContext: Tobject; TALGraphicThreadPool.Instance will own and release the Context object
     GetPreviewDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -4329,7 +4329,7 @@ begin
   LContext.ResourceName := ALBrokenImageResourceName;
   ALFreeAndNil(LContext.ResourceStream);
   LContext.WrapMode := TALImageWrapMode.Fit;
-  TALGraphicThreadPool.Instance.ExecuteProc(
+  TALGraphicThreadPool.Instance.Execute(
     CreateBufDrawable, // const AProc: TALWorkerThreadProc;
     LContext, // const AContext: Tobject; TALGraphicThreadPool.Instance will own and release the Context object
     GetPreviewDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;

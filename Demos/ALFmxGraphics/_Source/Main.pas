@@ -491,7 +491,7 @@ begin
     ButtonCheckForMemoryLeaks.Text := 'Stop Checking for Memory Leaks';
     DisableButtons(ButtonCheckForMemoryLeaks);
     HideStatusLabels;
-    TALGraphicThreadPool.Instance.ExecuteProc(
+    TALGraphicThreadPool.Instance.Execute(
       procedure(var AContext: Tobject)
       Begin
         var I: integer := 0;
@@ -538,7 +538,7 @@ begin
           exit;
         end;
         DisableButtons(nil);
-        TALGraphicThreadPool.Instance.ExecuteProc(
+        TALGraphicThreadPool.Instance.Execute(
           procedure(var AContext: Tobject)
           Begin
             RandSeed := 0;
@@ -874,7 +874,7 @@ begin
         end;
         DisableButtons(ButtonStop);
         var Lcount := ALStrToInt(AValue[0]);
-        TALGraphicThreadPool.Instance.ExecuteProc(
+        TALGraphicThreadPool.Instance.Execute(
           procedure(var AContext: Tobject)
           Begin
             var LTotalMilliseconds := InitTestFPSDrawables(Lcount, 0);

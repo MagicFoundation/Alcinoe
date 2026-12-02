@@ -2111,7 +2111,7 @@ begin
   var LContext := TResourceDownloadContext(AContext);
   if LContext.FOwner = nil then exit;
   LContext.ResourceStream := AContentStream;
-  TALGraphicThreadPool.Instance.ExecuteProc(
+  TALGraphicThreadPool.Instance.Execute(
     CreateBufDrawable, // const AProc: TALWorkerThreadProc;
     LContext, // const AContext: Tobject; TALGraphicThreadPool.Instance will own and release the Context object
     GetResourceDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -2184,7 +2184,7 @@ begin
   LContext.XRadius := 0;
   LContext.YRadius := 0;
   LContext.BlurRadius := 0;
-  TALGraphicThreadPool.Instance.ExecuteProc(
+  TALGraphicThreadPool.Instance.Execute(
     CreateBufDrawable, // const AProc: TALWorkerThreadProc;
     LContext, // const AContext: Tobject; TALGraphicThreadPool.Instance will own and release the Context object
     GetResourceDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;

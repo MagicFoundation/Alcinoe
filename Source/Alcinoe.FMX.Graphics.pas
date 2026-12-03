@@ -9965,7 +9965,7 @@ begin
   result := FInstance <> nil;
 end;
 
-{*****************************************}
+{*************************************}
 procedure TALGraphicThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -9999,7 +9999,7 @@ begin
   {$endif}
 end;
 
-{*****************************************}
+{*************************************}
 procedure TALGraphicThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AContext: Tobject; // Context will be free by the worker thread

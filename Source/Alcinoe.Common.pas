@@ -171,7 +171,7 @@ type
   public
     constructor Create(const AMaxThreadCount: integer);
     destructor Destroy; override;
-    //TALWorkerThreadRefProc
+    //Execute - TALWorkerThreadRefProc
     procedure Execute(
                 const AProc: TALWorkerThreadRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
@@ -203,7 +203,7 @@ type
     procedure Execute(
                 const AProc: TALWorkerThreadRefProc;
                 Const AAsync: Boolean = True); overload;
-    //TALWorkerThreadObjProc
+    //Execute - TALWorkerThreadObjProc
     procedure Execute(
                 const AProc: TALWorkerThreadObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
@@ -1516,7 +1516,7 @@ begin
   end;
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1545,7 +1545,7 @@ begin
   end;
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1555,7 +1555,7 @@ begin
   Execute(AProc, AContext, APriority, nil{AGetPriorityFunc}, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1565,7 +1565,7 @@ begin
   Execute(AProc, AContext, 0{APriority}, AGetPriorityFunc, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const APriority: Int64;
@@ -1574,7 +1574,7 @@ begin
   Execute(AProc, nil{AContext}, APriority, nil{AGetPriorityFunc}, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -1583,7 +1583,7 @@ begin
   Execute(AProc, nil{AContext}, 0{APriority}, AGetPriorityFunc, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1592,7 +1592,7 @@ begin
   Execute(AProc, AContext, 0{APriority}, GetPriorityStartingPointExt, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadRefProc;
             Const AAsync: Boolean = True);
@@ -1600,7 +1600,7 @@ begin
   Execute(AProc, nil{AContext}, 0{APriority}, GetPriorityStartingPointExt, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1629,7 +1629,7 @@ begin
   end;
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1639,7 +1639,7 @@ begin
   Execute(AProc, AContext, APriority, nil{AGetPriorityFunc}, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1649,7 +1649,7 @@ begin
   Execute(AProc, AContext, 0{APriority}, AGetPriorityFunc, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const APriority: Int64;
@@ -1658,7 +1658,7 @@ begin
   Execute(AProc, nil{AContext}, APriority, nil{AGetPriorityFunc}, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -1667,7 +1667,7 @@ begin
   Execute(AProc, nil{AContext}, 0{APriority}, AGetPriorityFunc, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
@@ -1676,7 +1676,7 @@ begin
   Execute(AProc, AContext, 0{APriority}, GetPriorityStartingPointExt, AAsync);
 end;
 
-{****************************************}
+{************************************}
 procedure TALWorkerThreadPool.Execute(
             const AProc: TALWorkerThreadObjProc;
             Const AAsync: Boolean = True);

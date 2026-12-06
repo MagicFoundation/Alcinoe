@@ -183,6 +183,7 @@ uses
   ALDUnitXTestHttp in 'ALDUnitXTestHttp.pas',
   ALDUnitXTestXmlDoc in 'ALDUnitXTestXmlDoc.pas',
   ALDUnitXTestNet in 'ALDUnitXTestNet.pas',
+  ALDUnitXTestWorkerThreadPool in 'ALDUnitXTestWorkerThreadPool.pas',
   ALDUnitXTestUrl in 'ALDUnitXTestUrl.pas',
   ALDUnitXTestMimeMultipart in 'ALDUnitXTestMimeMultipart.pas',
   ALDUnitXTestHandlebars in 'ALDUnitXTestHandlebars.pas';

@@ -648,13 +648,13 @@ type
     class function HasInstance: Boolean; inline;
   public
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); override;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -9967,7 +9967,7 @@ end;
 
 {*************************************}
 procedure TALGraphicThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -10001,7 +10001,7 @@ end;
 
 {*************************************}
 procedure TALGraphicThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;

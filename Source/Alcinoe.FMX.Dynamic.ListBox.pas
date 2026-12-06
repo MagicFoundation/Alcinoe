@@ -1641,7 +1641,7 @@ begin
   FContentBuilderContext := CreateContentBuilderContext(AContentType);
   Try
     TALGraphicThreadPool.Instance.Execute(
-      DoPreloadContent, // const AProc: TALWorkerThreadObjProc;
+      DoPreloadContent, // const AProc: TALWorkerThreadExecuteObjProc;
       FContentBuilderContext, // const AContext: Tobject; // Context will be free by the worker thread
       GetDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
   except
@@ -4023,7 +4023,7 @@ begin
   FDownloadItemsContext := CreateDownloadItemsContext;
   Try
     TALNetHttpClientPool.Instance.Execute(
-      DownloadItemsBackgroundProc, // const AProc: TALWorkerThreadObjProc;
+      DownloadItemsBackgroundProc, // const AProc: TALWorkerThreadExecuteObjProc;
       FDownloadItemsContext, // const AContext: Tobject; // Context will be free by the worker thread
       GetDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
   except

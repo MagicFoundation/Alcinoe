@@ -97,7 +97,7 @@ type
     procedure BeforeDestruction; override;
   end;
 
-  {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+  {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
   TALWorkerThreadExecuteRefProc = reference to procedure(var AContext: Tobject);
   TALWorkerThreadExecuteObjProc = procedure(var AContext: Tobject) of object;
   TALWorkerThreadParallelRefProc = reference to procedure(const AIndex: Int64; const AContext: TObject; var AContinue: Boolean);
@@ -1430,7 +1430,7 @@ begin
   end;
 end;
 
-{******************************************}
+{******************************************************}
 constructor TALWorkerThreadPool.TParallelContext.Create;
 begin
   inherited;
@@ -1445,7 +1445,7 @@ begin
   Signal := TEvent.Create(nil{EventAttributes}, false{ManualReset}, false{InitialState}, ''{Name});
 end;
 
-{**********************************}
+{******************************************************}
 destructor TALWorkerThreadPool.TParallelContext.Destroy;
 begin
   ALFreeAndNil(Error);

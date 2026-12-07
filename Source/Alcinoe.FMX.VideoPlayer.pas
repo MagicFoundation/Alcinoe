@@ -4273,7 +4273,7 @@ begin
   if LContext.FOwner = nil then exit;
   LContext.ResourceStream := AContentStream;
   TALGraphicThreadPool.Instance.Execute(
-    CreateBufDrawable, // const AProc: TALWorkerThreadProc;
+    CreateBufDrawable, // const AProc: TALWorkerThreadExecuteObjProc;
     LContext, // const AContext: Tobject; TALGraphicThreadPool.Instance will own and release the Context object
     GetPreviewDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
   AContentStream := nil; // AContentStream Will be free by AContext
@@ -4330,7 +4330,7 @@ begin
   ALFreeAndNil(LContext.ResourceStream);
   LContext.WrapMode := TALImageWrapMode.Fit;
   TALGraphicThreadPool.Instance.Execute(
-    CreateBufDrawable, // const AProc: TALWorkerThreadProc;
+    CreateBufDrawable, // const AProc: TALWorkerThreadExecuteObjProc;
     LContext, // const AContext: Tobject; TALGraphicThreadPool.Instance will own and release the Context object
     GetPreviewDownloadPriority); // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
   AContext := nil; // AContext will be free by TALGraphicThreadPool.Instance

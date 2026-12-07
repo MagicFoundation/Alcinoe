@@ -98,15 +98,17 @@ type
   end;
 
   {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
-  TALWorkerThreadRefProc = reference to procedure(var AContext: Tobject);
-  TALWorkerThreadObjProc = procedure(var AContext: Tobject) of object;
+  TALWorkerThreadExecuteRefProc = reference to procedure(var AContext: Tobject);
+  TALWorkerThreadExecuteObjProc = procedure(var AContext: Tobject) of object;
+  TALWorkerThreadParallelRefProc = reference to procedure(const AIndex: Int64; const AContext: TObject; var AContinue: Boolean);
+  TALWorkerThreadParallelObjProc = procedure(const AIndex: Int64; const AContext: TObject; var AContinue: Boolean) of object;
   TALWorkerThreadGetPriorityFunc = function(const AContext: Tobject): Int64 of object;
 
   {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
   TALWorkerThreadRequest = Class(Tobject)
   private
-    FRefProc: TALWorkerThreadRefProc;
-    FObjProc: TALWorkerThreadObjProc;
+    FRefProc: TALWorkerThreadExecuteRefProc;
+    FObjProc: TALWorkerThreadExecuteObjProc;
     FContext: Tobject;
     FPriority: Int64;
     FGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -114,20 +116,20 @@ type
     function GetPriority: Int64; inline;
   public
     constructor Create(
-                  const AProc: TALWorkerThreadRefProc;
+                  const AProc: TALWorkerThreadExecuteRefProc;
                   const AContext: Tobject;
                   const APriority: Int64;
                   const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                   const ASignal: TEvent); overload;
     constructor Create(
-                  const AProc: TALWorkerThreadobjProc;
+                  const AProc: TALWorkerThreadExecuteObjProc;
                   const AContext: Tobject;
                   const APriority: Int64;
                   const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                   const ASignal: TEvent); overload;
     destructor Destroy; override;
-    property RefProc: TALWorkerThreadRefProc read FRefProc;
-    property ObjProc: TALWorkerThreadObjProc read FObjProc;
+    property RefProc: TALWorkerThreadExecuteRefProc read FRefProc;
+    property ObjProc: TALWorkerThreadExecuteObjProc read FObjProc;
     property Context: Tobject read FContext;
     property Priority: Int64 read GetPriority;
     property Signal: TEvent read FSignal;
@@ -155,86 +157,128 @@ type
   TALWorkerThreadPool = Class(Tobject)
   public
     type
+      // ------------------
+      // TPriorityDirection
       TPriorityDirection = (lessThan, GreaterThan);
+  private
+    type
+      // ----------------
+      // TParallelContext
+      TParallelContext = Class
+      public
+        RefProc: TALWorkerThreadParallelRefProc;
+        ObjProc: TALWorkerThreadParallelObjProc;
+        Context: TObject;
+        CurrentIndex: Int64;
+        ToIndex: Int64;
+        Continue: Boolean;
+        ActiveThreadCount: Integer;
+        Error: Exception;
+        Signal: TEvent;
+        constructor Create;
+        destructor Destroy; override;
+      End;
   private
     fMaxThreadCount: integer;
     fPriorityStartingPoint: int64;
     fPriorityDirection: TPriorityDirection;
     fThreads: TObjectList<TALWorkerThread>;
     fRequests: TObjectList<TALWorkerThreadRequest>;
+    FOnSaturated: TNotifyEvent;
     function GetPriorityStartingPoint: int64;
     function GetPriorityStartingPointExt(const AContext: Tobject): Int64; inline;
     procedure SetPriorityStartingPoint(const Value: int64);
+    procedure ParallelWorkerProc(var AContext: TObject);
   protected
     procedure EnqueueRequest(const ARequest: TALWorkerThreadRequest);
     function DequeueRequest: TALWorkerThreadRequest;
   public
     constructor Create(const AMaxThreadCount: integer);
     destructor Destroy; override;
-    //Execute - TALWorkerThreadRefProc
+    //Execute - TALWorkerThreadExecuteRefProc
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); overload; virtual;
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const APriority: Int64;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadRefProc;
+                const AProc: TALWorkerThreadExecuteRefProc;
                 Const AAsync: Boolean = True); overload;
-    //Execute - TALWorkerThreadObjProc
+    //Execute - TALWorkerThreadExecuteObjProc
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); overload; virtual;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const APriority: Int64;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const APriority: Int64;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 const AContext: Tobject; // Context will be free by the worker thread
                 Const AAsync: Boolean = True); overload;
     procedure Execute(
-                const AProc: TALWorkerThreadObjProc;
+                const AProc: TALWorkerThreadExecuteObjProc;
                 Const AAsync: Boolean = True); overload;
+    // Parallel - TALWorkerThreadParallelRefProc
+    procedure Parallel(
+                const AFromIndex: Int64;
+                const AToIndex: Int64;
+                const AProc: TALWorkerThreadParallelRefProc;
+                const AContext: TObject); overload; virtual;
+    procedure Parallel(
+                const AFromIndex: Int64;
+                const AToIndex: Int64;
+                const AProc: TALWorkerThreadParallelRefProc); overload;
+    // Parallel - TALWorkerThreadParallelObjProc
+    procedure Parallel(
+                const AFromIndex: Int64;
+                const AToIndex: Int64;
+                const AProc: TALWorkerThreadParallelObjProc;
+                const AContext: TObject); overload; virtual;
+    procedure Parallel(
+                const AFromIndex: Int64;
+                const AToIndex: Int64;
+                const AProc: TALWorkerThreadParallelObjProc); overload;
     // When dequeuing a request, we search for the one with a priority
     // that is closest to the PriorityStartingPoint, based on the specified PriorityDirection.
     // For example, consider a queue with requests having the following priorities: 25, 75, 100, 125, 150.
@@ -244,6 +288,10 @@ type
     // it will return the request with a priority of 125.
     property PriorityStartingPoint: int64 read GetPriorityStartingPoint write SetPriorityStartingPoint;
     property PriorityDirection: TPriorityDirection read FPriorityDirection write FPriorityDirection;
+    // Called when no idle worker thread is available and the maximum
+    // number of worker threads has been reached.
+    // The event is invoked in the thread submitting the request.
+    property OnSaturated: TNotifyEvent read FOnSaturated write FOnSaturated;
   end;
 
   {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
@@ -325,7 +373,7 @@ type
   //   FDownloadMarkersContext := TDownloadMarkersContext.Create(Self);
   //   Try
   //     TALNetHttpClientPool.Instance.Execute(
-  //       DownloadMarkersBackgroundProc, // const AProc: TALWorkerThreadObjProc;
+  //       DownloadMarkersBackgroundProc, // const AProc: TALWorkerThreadExecuteObjProc;
   //       FDownloadMarkersContext); // const AContext: Tobject; // Context will be free by the worker thread
   //   except
   //     ALFreeAndNil(FDownloadMarkersContext);
@@ -1263,7 +1311,7 @@ end;
 
 {****************************************}
 constructor TALWorkerThreadRequest.Create(
-              const AProc: TALWorkerThreadRefProc;
+              const AProc: TALWorkerThreadExecuteRefProc;
               const AContext: Tobject;
               const APriority: Int64;
               const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -1278,7 +1326,7 @@ end;
 
 {****************************************}
 constructor TALWorkerThreadRequest.Create(
-              const AProc: TALWorkerThreadObjProc;
+              const AProc: TALWorkerThreadExecuteObjProc;
               const AContext: Tobject;
               const APriority: Int64;
               const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -1382,9 +1430,33 @@ begin
   end;
 end;
 
+{******************************************}
+constructor TALWorkerThreadPool.TParallelContext.Create;
+begin
+  inherited;
+  RefProc := nil;
+  ObjProc := nil;
+  Context := nil;
+  CurrentIndex := 0;
+  ToIndex := 0;
+  Continue := True;
+  ActiveThreadCount := 0;
+  Error := nil;
+  Signal := TEvent.Create(nil{EventAttributes}, false{ManualReset}, false{InitialState}, ''{Name});
+end;
+
+{**********************************}
+destructor TALWorkerThreadPool.TParallelContext.Destroy;
+begin
+  ALFreeAndNil(Error);
+  ALFreeAndNil(Signal);
+  Inherited;
+end;
+
 {*********************************************************************}
 constructor TALWorkerThreadPool.Create(const AMaxThreadCount: integer);
 begin
+  if AMaxThreadCount <= 0 then raise EArgumentOutOfRangeException.Create('AMaxThreadCount');
   FMaxThreadCount := AMaxThreadCount;
   fPriorityStartingPoint := 0;
   fPriorityDirection := TPriorityDirection.GreaterThan;
@@ -1422,7 +1494,7 @@ end;
 procedure TALWorkerThreadPool.EnqueueRequest(const ARequest: TALWorkerThreadRequest);
 begin
 
-  //add the request in fRequests
+  // Add the request in fRequests
   TMonitor.Enter(fRequests);
   try
     fRequests.Add(ARequest);
@@ -1430,39 +1502,59 @@ begin
     TMonitor.Exit(fRequests);
   end;
 
-  //-----
-  TMonitor.Enter(fThreads);
-  try
+  // Wake up a thread
+  Try
 
-    //look if their is a WAITING thread available
-    for var i := 0 to fThreads.Count - 1 do begin
-      if fThreads[i].Waiting then begin
-        fThreads[i].Waiting := False;
-        fThreads[i].Signal.SetEvent;
+    TMonitor.Enter(fThreads);
+    try
+
+      // Look for an available waiting worker thread
+      for var i := 0 to fThreads.Count - 1 do begin
+        if fThreads[i].Waiting then begin
+          fThreads[i].Waiting := False;
+          fThreads[i].Signal.SetEvent;
+          Exit;
+        end;
+      end;
+
+      // If no worker thread is available and the maximum number
+      // of worker threads has not been reached, create a new one
+      if (fThreads.Count < FMaxThreadCount) then begin
+        var LWorkerThread := TALWorkerThread.Create(self);
+        try
+          fThreads.Add(LWorkerThread);
+        except
+          ALFreeandNil(LWorkerThread);
+          raise;
+        end;
+        LWorkerThread.Start;
         Exit;
       end;
-    end;
 
-    //if their no waiting thread available AND lower than FMaxThreadCount working thread: create a new one
-    if (fThreads.Count < FMaxThreadCount) then begin
-      var LWorkerThread := TALWorkerThread.Create(self);
-      try
-        fThreads.Add(LWorkerThread);
-      except
-        ALFreeandNil(LWorkerThread);
-        raise;
-      end;
-      LWorkerThread.Start;
-    end
-
-    //else all the threads are busy just signal all of then (in case)
-    else begin
+      // All worker threads are busy. Signal them as a precaution
       for var i := 0 to fThreads.Count - 1 do
         fThreads[i].Signal.SetEvent;
+
+    finally
+      TMonitor.Exit(fThreads);
     end;
 
-  finally
-    TMonitor.Exit(fThreads);
+    // The thread pool is saturated. Notify the caller outside
+    // the monitor to avoid holding the lock during the callback
+    if Assigned(FOnSaturated) then
+      FOnSaturated(Self);
+
+  except
+    // Once ARequest has been added to the queue, ownership is transferred
+    // to the thread pool. We must not propagate any exception from this
+    // point onward, as Execute would otherwise attempt to free ARequest,
+    // potentially resulting in a dangling pointer or a double-free.
+    //
+    // Exceptions at this stage are expected to be extremely rare.
+    // We log them for diagnostic purposes, particularly in case a failure
+    // to create or wake up a worker thread causes the application to hang.
+    on E: Exception do
+      ALLog('TALWorkerThreadPool.EnqueueRequest', E);
   end;
 
 end;
@@ -1518,7 +1610,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -1528,14 +1620,15 @@ begin
   if not AAsync then LSignal := TEvent.Create(nil{EventAttributes}, false{ManualReset}, false{InitialState}, ''{Name});
   try
     var LWorkerThreadRequest := TALWorkerThreadRequest.Create(
-                                  AProc,
-                                  AContext,
-                                  APriority,
-                                  AGetPriorityFunc,
-                                  LSignal);
+                                  AProc, // const AProc: TALWorkerThreadExecuteRefProc;
+                                  AContext, // const AContext: Tobject;
+                                  APriority, // const APriority: Int64;
+                                  AGetPriorityFunc, // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
+                                  LSignal); // const ASignal: TEvent
     try
       EnqueueRequest(LWorkerThreadRequest);
     except
+      LWorkerThreadRequest.FContext := nil;
       ALFreeAndNil(LWorkerThreadRequest);
       Raise;
     end;
@@ -1547,7 +1640,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
             Const AAsync: Boolean = True);
@@ -1557,7 +1650,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
             Const AAsync: Boolean = True);
@@ -1567,7 +1660,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const APriority: Int64;
             Const AAsync: Boolean = True);
 begin
@@ -1576,7 +1669,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
             Const AAsync: Boolean = True);
 begin
@@ -1585,7 +1678,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             const AContext: Tobject; // Context will be free by the worker thread
             Const AAsync: Boolean = True);
 begin
@@ -1594,7 +1687,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadRefProc;
+            const AProc: TALWorkerThreadExecuteRefProc;
             Const AAsync: Boolean = True);
 begin
   Execute(AProc, nil{AContext}, 0{APriority}, GetPriorityStartingPointExt, AAsync);
@@ -1602,7 +1695,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
@@ -1612,14 +1705,15 @@ begin
   if not AAsync then LSignal := TEvent.Create(nil{EventAttributes}, false{ManualReset}, false{InitialState}, ''{Name});
   try
     var LWorkerThreadRequest := TALWorkerThreadRequest.Create(
-                                  AProc,
-                                  AContext,
-                                  APriority,
-                                  AGetPriorityFunc,
-                                  LSignal);
+                                  AProc, // const AProc: TALWorkerThreadExecuteObjProc;
+                                  AContext, // const AContext: Tobject;
+                                  APriority, // const APriority: Int64;
+                                  AGetPriorityFunc, // const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
+                                  LSignal); // const ASignal: TEvent
     try
       EnqueueRequest(LWorkerThreadRequest);
     except
+      LWorkerThreadRequest.FContext := nil;
       ALFreeAndNil(LWorkerThreadRequest);
       Raise;
     end;
@@ -1631,7 +1725,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const APriority: Int64;
             Const AAsync: Boolean = True);
@@ -1641,7 +1735,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
             Const AAsync: Boolean = True);
@@ -1651,7 +1745,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const APriority: Int64;
             Const AAsync: Boolean = True);
 begin
@@ -1660,7 +1754,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const AGetPriorityFunc: TALWorkerThreadGetPriorityFunc;
             Const AAsync: Boolean = True);
 begin
@@ -1669,7 +1763,7 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             const AContext: Tobject; // Context will be free by the worker thread
             Const AAsync: Boolean = True);
 begin
@@ -1678,10 +1772,154 @@ end;
 
 {************************************}
 procedure TALWorkerThreadPool.Execute(
-            const AProc: TALWorkerThreadObjProc;
+            const AProc: TALWorkerThreadExecuteObjProc;
             Const AAsync: Boolean = True);
 begin
   Execute(AProc, nil{AContext}, 0{APriority}, GetPriorityStartingPointExt, AAsync);
+end;
+
+{**********************************************************************}
+procedure TALWorkerThreadPool.ParallelWorkerProc(var AContext: TObject);
+begin
+  var LContext := TParallelContext(AContext);
+  AContext := nil;
+  try
+    try
+
+      while LContext.Continue do begin
+
+        var LIndex := AtomicIncrement(LContext.CurrentIndex);
+        if LIndex > LContext.ToIndex then break;
+
+        var LContinue: boolean := True;
+        if Assigned(LContext.ObjProc) then LContext.ObjProc(LIndex, LContext.Context, LContinue)
+        else LContext.RefProc(LIndex, LContext.Context, LContinue);
+
+        if not LContinue then begin
+          LContext.Continue := False;
+          break;
+        end;
+
+      end;
+
+    except
+      LContext.Continue := False;
+      var LError := Exception(AcquireExceptionObject);
+      if AtomicCmpExchange(Pointer(LContext.Error), Pointer(LError), nil) <> nil then
+        ALFreeAndNil(LError);
+    end;
+  finally
+    if AtomicDecrement(LContext.ActiveThreadCount) = 0 then
+      LContext.Signal.SetEvent;
+  end;
+end;
+
+{*************************************}
+procedure TALWorkerThreadPool.Parallel(
+            const AFromIndex: Int64;
+            const AToIndex: Int64;
+            const AProc: TALWorkerThreadParallelRefProc;
+            const AContext: TObject);
+begin
+  if AFromIndex > AToIndex then exit;
+  var LParallelContext := TParallelContext.Create;
+  Try
+    LParallelContext.RefProc := AProc;
+    LParallelContext.Context := AContext;
+    LParallelContext.CurrentIndex := AFromIndex - 1;
+    LParallelContext.ToIndex := AToIndex;
+    var LTotalThreadCount: Integer := Min(AToIndex - AFromIndex + 1, fMaxThreadCount);
+    LParallelContext.ActiveThreadCount := LTotalThreadCount;
+    For var I := 0 to LTotalThreadCount - 1 do begin
+      Try
+        Execute(
+          ParallelWorkerProc, // const AProc: TALWorkerThreadExecuteObjProc;
+          LParallelContext); // const AContext: Tobject; // Context will be free by the worker thread
+      except
+        LParallelContext.Continue := False;
+        var LError := Exception(AcquireExceptionObject);
+        if AtomicCmpExchange(Pointer(LParallelContext.Error), Pointer(LError), nil) <> nil then
+          ALFreeAndNil(LError);
+        if AtomicDecrement(LParallelContext.ActiveThreadCount) = 0 then
+          LParallelContext.Signal.SetEvent;
+      end;
+    end;
+    LParallelContext.Signal.WaitFor(INFINITE);
+    if LParallelContext.Error <> nil then begin
+      var LError := LParallelContext.Error;
+      LParallelContext.Error := nil;
+      Raise LError;
+    end;
+  finally
+    ALFreeAndNil(LParallelContext);
+  end;
+end;
+
+{*************************************}
+procedure TALWorkerThreadPool.Parallel(
+            const AFromIndex: Int64;
+            const AToIndex: Int64;
+            const AProc: TALWorkerThreadParallelRefProc);
+begin
+  Parallel(
+    AFromIndex, // const AFromIndex: Int64;
+    AToIndex, // const AToIndex: Int64;
+    AProc, // const AProc: TALWorkerThreadParallelRefProc;
+    nil); // const AContext: TObject
+end;
+
+{*************************************}
+procedure TALWorkerThreadPool.Parallel(
+            const AFromIndex: Int64;
+            const AToIndex: Int64;
+            const AProc: TALWorkerThreadParallelObjProc;
+            const AContext: TObject);
+begin
+  if AFromIndex > AToIndex then exit;
+  var LParallelContext := TParallelContext.Create;
+  Try
+    LParallelContext.ObjProc := AProc;
+    LParallelContext.Context := AContext;
+    LParallelContext.CurrentIndex := AFromIndex - 1;
+    LParallelContext.ToIndex := AToIndex;
+    var LTotalThreadCount: Integer := Min(AToIndex - AFromIndex + 1, fMaxThreadCount);
+    LParallelContext.ActiveThreadCount := LTotalThreadCount;
+    For var I := 0 to LTotalThreadCount - 1 do begin
+      Try
+        Execute(
+          ParallelWorkerProc, // const AProc: TALWorkerThreadExecuteObjProc;
+          LParallelContext); // const AContext: Tobject; // Context will be free by the worker thread
+      except
+        LParallelContext.Continue := False;
+        var LError := Exception(AcquireExceptionObject);
+        if AtomicCmpExchange(Pointer(LParallelContext.Error), Pointer(LError), nil) <> nil then
+          ALFreeAndNil(LError);
+        if AtomicDecrement(LParallelContext.ActiveThreadCount) = 0 then
+          LParallelContext.Signal.SetEvent;
+      end;
+    end;
+    LParallelContext.Signal.WaitFor(INFINITE);
+    if LParallelContext.Error <> nil then begin
+      var LError := LParallelContext.Error;
+      LParallelContext.Error := nil;
+      Raise LError;
+    end;
+  finally
+    ALFreeAndNil(LParallelContext);
+  end;
+end;
+
+{*************************************}
+procedure TALWorkerThreadPool.Parallel(
+            const AFromIndex: Int64;
+            const AToIndex: Int64;
+            const AProc: TALWorkerThreadParallelObjProc);
+begin
+  Parallel(
+    AFromIndex, // const AFromIndex: Int64;
+    AToIndex, // const AToIndex: Int64;
+    AProc, // const AProc: TALWorkerThreadParallelObjProc;
+    nil); // const AContext: TObject
 end;
 
 {*********************************************************}

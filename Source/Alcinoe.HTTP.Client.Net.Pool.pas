@@ -441,7 +441,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -468,7 +468,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -493,7 +493,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -516,7 +516,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -624,7 +624,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -651,7 +651,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -676,7 +676,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,
@@ -699,7 +699,7 @@ procedure TALNetHttpClientPool.Get(
             const AAsync: Boolean = True);
 begin
   Execute(
-    DoGet, // const AProc: TALWorkerThreadProc;
+    DoGet, // const AProc: TALWorkerThreadExecuteObjProc;
     TALNetHttpClientPoolRequest.Create(
       AUrl,
       ACanStartCallBack,

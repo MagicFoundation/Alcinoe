@@ -2214,7 +2214,7 @@ begin
     NativeView.SetImage(''{AResourceName}, AStream{AStream}, AScale, W, H, AName, ATintColor);
 end;
 
-{*******************************}
+{******************************}
 procedure TALMapLibre.FitBounds(
             const ABounds: TALRectD;
             const APadding: TALRectD;
@@ -3121,7 +3121,7 @@ begin
   end;
 end;
 
-{******************************************}
+{*****************************************}
 procedure TALAndroidMapLibreView.FitBounds(
             const ABounds: TALRectD;
             const APadding: TALRectD;
@@ -4488,7 +4488,7 @@ begin
     AAnimated); // animated: Boolean
 end;
 
-{**************************************}
+{*************************************}
 procedure TALIosMapLibreView.FitBounds(
             const ABounds: TALRectD;
             const APadding: TALRectD;
@@ -5354,7 +5354,7 @@ begin
   // Dummy
 end;
 
-{**************************************}
+{*************************************}
 procedure TALMacMapLibreView.FitBounds(
             const ABounds: TALRectD;
             const APadding: TALRectD;
@@ -5857,7 +5857,7 @@ begin
     '});');
 end;
 
-{**************************************}
+{*************************************}
 procedure TALWinMapLibreView.FitBounds(
             const ABounds: TALRectD;
             const APadding: TALRectD;

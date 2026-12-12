@@ -1574,10 +1574,10 @@ type
     ['{5B502901-E93C-4B2C-92C8-20FF95FD3234}']
     //{class} function _GetCREATOR: JParcelable_Creator; cdecl;
     //{class} function _GetCompanion: JLatLngBounds_Companion; cdecl;
-    //{class} function init(d: Double; d1: Double; d2: Double; d3: Double): JLatLngBounds; cdecl;
-    //{class} function from(latNorth: Double; lonEast: Double; latSouth: Double; lonWest: Double): JLatLngBounds; cdecl; overload;
-    //{class} function from(z: Integer; x: Integer; y: Integer): JLatLngBounds; cdecl; overload;
-    //{class} function world: JLatLngBounds; cdecl;
+    //{class} function init(latitudeNorth: Double; longitudeEast: Double; latitudeSouth: Double; longitudeWest: Double): JLatLngBounds; cdecl;
+    {class} function from(latNorth: Double; lonEast: Double; latSouth: Double; lonWest: Double): JLatLngBounds; cdecl; overload;
+    {class} function from(z: Integer; x: Integer; y: Integer): JLatLngBounds; cdecl; overload;
+    {class} function world: JLatLngBounds; cdecl;
     //{class} property CREATOR: JParcelable_Creator read _GetCREATOR;
     //{class} property Companion: JLatLngBounds_Companion read _GetCompanion;
   end;
@@ -1750,10 +1750,10 @@ type
     //{class} function bearingTo(d: Double): JCameraUpdate; cdecl;
     //{class} function newCameraPosition(cameraPosition: JCameraPosition): JCameraUpdate; cdecl;
     //{class} function newLatLng(latLng: JLatLng): JCameraUpdate; cdecl;
-    //{class} function newLatLngBounds(bounds: JLatLngBounds; padding: Integer): JCameraUpdate; cdecl; overload;
-    //{class} function newLatLngBounds(bounds: JLatLngBounds; bearing: Double; tilt: Double; padding: Integer): JCameraUpdate; cdecl; overload;
-    //{class} function newLatLngBounds(bounds: JLatLngBounds; paddingLeft: Integer; paddingTop: Integer; paddingRight: Integer; paddingBottom: Integer): JCameraUpdate; cdecl; overload;
-    //{class} function newLatLngBounds(bounds: JLatLngBounds; bearing: Double; tilt: Double; paddingLeft: Integer; paddingTop: Integer; paddingRight: Integer; paddingBottom: Integer): JCameraUpdate; cdecl; overload;
+    {class} function newLatLngBounds(bounds: JLatLngBounds; padding: Integer): JCameraUpdate; cdecl; overload;
+    {class} function newLatLngBounds(bounds: JLatLngBounds; bearing: Double; tilt: Double; padding: Integer): JCameraUpdate; cdecl; overload;
+    {class} function newLatLngBounds(bounds: JLatLngBounds; paddingLeft: Integer; paddingTop: Integer; paddingRight: Integer; paddingBottom: Integer): JCameraUpdate; cdecl; overload;
+    {class} function newLatLngBounds(bounds: JLatLngBounds; bearing: Double; tilt: Double; paddingLeft: Integer; paddingTop: Integer; paddingRight: Integer; paddingBottom: Integer): JCameraUpdate; cdecl; overload;
     //{class} function newLatLngPadding(latLng: JLatLng; left: Double; top: Double; right: Double; bottom: Double): JCameraUpdate; cdecl;
     {class} function newLatLngZoom(latLng: JLatLng; zoom: Double): JCameraUpdate; cdecl;
     //{class} function paddingTo(d: TJavaArray<Double>): JCameraUpdate; cdecl; overload;

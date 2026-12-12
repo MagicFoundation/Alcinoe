@@ -436,11 +436,11 @@ end;
 procedure TMainForm.MapLibreStyleLoaded(Sender: TObject);
 begin
 
-  MapLibre.SetImage('location_pin_1', ALGetScreenScale, 64, 64, 'location_pin_1');
-  MapLibre.SetImage('location_pin_2', ALGetScreenScale, 64, 64, 'location_pin_2');
-  MapLibre.SetImage('location_pin_3', ALGetScreenScale, 64, 64, 'location_pin_3');
-  MapLibre.SetImage('location_pin_4', ALGetScreenScale, 64, 64, 'location_pin_4');
-  MapLibre.SetImage('route_arrow', ALGetScreenScale, 16, 16, 'route_arrow');
+  MapLibre.SetImage('location_pin_1', ALGetScreenScale, 64, 64, 'location_pin_1', TAlphacolors.null{ATintColor});
+  MapLibre.SetImage('location_pin_2', ALGetScreenScale, 64, 64, 'location_pin_2', TAlphacolors.null{ATintColor});
+  MapLibre.SetImage('location_pin_3', ALGetScreenScale, 64, 64, 'location_pin_3', TAlphacolors.null{ATintColor});
+  MapLibre.SetImage('location_pin_4', ALGetScreenScale, 64, 64, 'location_pin_4', TAlphacolors.null{ATintColor});
+  MapLibre.SetImage('route_arrow', ALGetScreenScale, 16, 16, 'route_arrow', TAlphacolors.null{ATintColor});
 
   FRouteLayersInitialized := False;
   FMarkersStyleLoaded := True;

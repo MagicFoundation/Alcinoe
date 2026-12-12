@@ -881,7 +881,7 @@ type
     function visibleCoordinateBounds: MLNCoordinateBounds; cdecl;
     procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds); cdecl; overload;
     procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; animated: Boolean); cdecl; overload;
-    //procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
+    procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
     //procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; insets: UIEdgeInsets; animated: Boolean; completion: Pointer); cdecl; overload;
     //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
     //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; insets: UIEdgeInsets; direction: Double; duration: NSTimeInterval; &function: CAMediaTimingFunction; completion: Pointer); cdecl; overload;

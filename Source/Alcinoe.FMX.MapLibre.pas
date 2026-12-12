@@ -417,16 +417,22 @@ type
     {$ENDIF}
     function RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
     procedure SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
+    procedure FitBounds(
+                const ABounds: TALRectD;
+                const APadding: TALRectD;
+                const AAnimated: Boolean = False);
     procedure SetImage(
                 const AStream: TStream;
                 const AScale: Single;
                 const W, H: single;
-                const AName: String); overload;
+                const AName: String;
+                const ATintColor: TalphaColor); overload;
     procedure SetImage(
                 const AResourceName: String;
                 const AScale: Single;
                 const W, H: single;
-                const AName: String); overload;
+                const AName: String;
+                const ATintColor: TalphaColor); overload;
     procedure RemoveImage(const AName: String);
     procedure SetSymbolLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PSymbolLayerOptions = nil);
     procedure SetLineLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PLineLayerOptions = nil);
@@ -709,12 +715,17 @@ type
     function IsStyleLoaded: Boolean;
     function RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
     procedure SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
+    procedure FitBounds(
+                const ABounds: TALRectD;
+                const APadding: TALRectD;
+                const AAnimated: Boolean = False);
     procedure SetImage(
                 const AResourceName: String;
                 const AStream: TStream;
                 const AScale: Single;
                 const W, H: single;
-                const AName: String);
+                const AName: String;
+                const ATintColor: TalphaColor);
     procedure RemoveImage(const AName: String);
     procedure SetSymbolLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PSymbolLayerOptions = nil);
     procedure SetLineLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PLineLayerOptions = nil);
@@ -803,12 +814,17 @@ type
     property Control: TALMapLibre read GetControl;
     function RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
     procedure SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
+    procedure FitBounds(
+                const ABounds: TALRectD;
+                const APadding: TALRectD;
+                const AAnimated: Boolean = False);
     procedure SetImage(
                 const AResourceName: String;
                 const AStream: TStream;
                 const AScale: Single;
                 const W, H: single;
-                const AName: String);
+                const AName: String;
+                const ATintColor: TalphaColor);
     procedure RemoveImage(const AName: String);
     procedure SetSymbolLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PSymbolLayerOptions = nil);
     procedure SetLineLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PLineLayerOptions = nil);
@@ -843,12 +859,17 @@ type
     function IsStyleLoaded: Boolean;
     function RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
     procedure SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
+    procedure FitBounds(
+                const ABounds: TALRectD;
+                const APadding: TALRectD;
+                const AAnimated: Boolean = False);
     procedure SetImage(
                 const AResourceName: String;
                 const AStream: TStream;
                 const AScale: Single;
                 const W, H: single;
-                const AName: String);
+                const AName: String;
+                const ATintColor: TalphaColor);
     procedure RemoveImage(const AName: String);
     procedure SetSymbolLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PSymbolLayerOptions = nil);
     procedure SetLineLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PLineLayerOptions = nil);
@@ -899,12 +920,17 @@ type
     function IsStyleLoaded: Boolean;
     function RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
     procedure SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
+    procedure FitBounds(
+                const ABounds: TALRectD;
+                const APadding: TALRectD;
+                const AAnimated: Boolean = False);
     procedure SetImage(
                 const AResourceName: String;
                 const AStream: TStream;
                 const AScale: Single;
                 const W, H: single;
-                const AName: String);
+                const AName: String;
+                const ATintColor: TalphaColor);
     procedure RemoveImage(const AName: String);
     procedure SetSymbolLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PSymbolLayerOptions = nil);
     procedure SetLineLayer(const AId: String; const AGeoJSON: String; const AOptions: TALMapLibre.PLineLayerOptions = nil);
@@ -2181,10 +2207,21 @@ procedure TALMapLibre.SetImage(
             const AStream: TStream;
             const AScale: Single;
             const W, H: single;
-            const AName: String);
+            const AName: String;
+            const ATintColor: TalphaColor);
 begin
   if NativeView <> nil then
-    NativeView.SetImage(''{AResourceName}, AStream{AStream}, AScale, W, H, AName);
+    NativeView.SetImage(''{AResourceName}, AStream{AStream}, AScale, W, H, AName, ATintColor);
+end;
+
+{*******************************}
+procedure TALMapLibre.FitBounds(
+            const ABounds: TALRectD;
+            const APadding: TALRectD;
+            const AAnimated: Boolean = False);
+begin
+  if NativeView <> nil then
+    NativeView.FitBounds(ABounds, APadding, AAnimated);
 end;
 
 {*****************************}
@@ -2192,10 +2229,11 @@ procedure TALMapLibre.SetImage(
             const AResourceName: String;
             const AScale: Single;
             const W, H: single;
-            const AName: String);
+            const AName: String;
+            const ATintColor: TalphaColor);
 begin
   if NativeView <> nil then
-    NativeView.SetImage(AResourceName{AResourceName}, nil{AStream}, AScale, W, H, AName);
+    NativeView.SetImage(AResourceName{AResourceName}, nil{AStream}, AScale, W, H, AName, ATintColor);
 end;
 
 {*****************************************************}
@@ -3083,13 +3121,39 @@ begin
   end;
 end;
 
+{******************************************}
+procedure TALAndroidMapLibreView.FitBounds(
+            const ABounds: TALRectD;
+            const APadding: TALRectD;
+            const AAnimated: Boolean = False);
+begin
+  if FMaplibreMap = nil then raise Exception.Create('MapLibre is not initialized');
+  var LBounds := TJLatLngBounds.JavaClass.from(
+                   ABounds.Top, // latNorth
+                   ABounds.Right, // lonEast
+                   ABounds.Bottom, // latSouth
+                   ABounds.Left); // lonWest
+  var LScreenScale := ALGetScreenScale;
+  var LCameraUpdate := TJCameraUpdateFactory.JavaClass.newLatLngBounds(
+                         LBounds, // bounds
+                         0.0, // bearing
+                         0.0, // tilt
+                         Round(APadding.Left * LScreenScale), // paddingLeft: Integer
+                         Round(APadding.Top * LScreenScale), // paddingTop: Integer
+                         Round(APadding.Right * LScreenScale), // paddingRight: Integer
+                         Round(APadding.Bottom * LScreenScale)); // paddingBottom: Integer
+  if AAnimated then FMaplibreMap.easeCamera(LCameraUpdate)
+  else FMaplibreMap.moveCamera(LCameraUpdate);
+end;
+
 {****************************************}
 procedure TALAndroidMapLibreView.SetImage(
             const AResourceName: String;
             const AStream: TStream;
             const AScale: Single;
             const W, H: single;
-            const AName: String);
+            const AName: String;
+            const ATintColor: TalphaColor);
 begin
   If FMaplibreMap = nil then raise Exception.Create('MapLibre is not initialized');
   var LStyle := FMaplibreMap.getStyle;
@@ -3104,7 +3168,7 @@ begin
                    False, // const AApplyMetadataOrientation: Boolean;
                    TALImageWrapMode.fit, // const AWrapMode: TALImageWrapMode;
                    TpointF.Create(0.5,0.5), // const ACropCenter: TpointF;
-                   TalphaColors.null, // const ATintColor: TalphaColor;
+                   ATintColor, // const ATintColor: TalphaColor;
                    0, // const ABlurRadius: single;
                    0, // const AXRadius: Single;
                    0); // const AYRadius: Single): CGImageRef;
@@ -4424,13 +4488,38 @@ begin
     AAnimated); // animated: Boolean
 end;
 
+{**************************************}
+procedure TALIosMapLibreView.FitBounds(
+            const ABounds: TALRectD;
+            const APadding: TALRectD;
+            const AAnimated: Boolean = False);
+begin
+  var LBounds: MLNCoordinateBounds;
+  LBounds.sw.latitude := ABounds.Bottom;
+  LBounds.sw.longitude := ABounds.Left;
+  LBounds.ne.latitude := ABounds.Top;
+  LBounds.ne.longitude := ABounds.Right;
+
+  var LInsets: UIEdgeInsets;
+  LInsets.left := APadding.Left;
+  LInsets.top := APadding.Top;
+  LInsets.right := APadding.Right;
+  LInsets.bottom := APadding.Bottom;
+
+  View.setVisibleCoordinateBounds(
+    LBounds, // visibleCoordinateBounds: MLNCoordinateBounds;
+    LInsets, // insets: UIEdgeInsets;
+    AAnimated); // animated: Boolean
+end;
+
 {************************************}
 procedure TALIosMapLibreView.SetImage(
             const AResourceName: String;
             const AStream: TStream;
             const AScale: Single;
             const W, H: single;
-            const AName: String);
+            const AName: String;
+            const ATintColor: TalphaColor);
 begin
   var LStyle := View.style;
   if LStyle = nil then raise Exception.Create('MapLibre style is not loaded');
@@ -4444,7 +4533,7 @@ begin
                        False, // const AApplyMetadataOrientation: Boolean;
                        TALImageWrapMode.fit, // const AWrapMode: TALImageWrapMode;
                        TpointF.Create(0.5,0.5), // const ACropCenter: TpointF;
-                       TalphaColors.null, // const ATintColor: TalphaColor;
+                       ATintColor, // const ATintColor: TalphaColor;
                        0, // const ABlurRadius: single;
                        0, // const AXRadius: Single;
                        0); // const AYRadius: Single): CGImageRef;
@@ -5265,13 +5354,23 @@ begin
   // Dummy
 end;
 
+{**************************************}
+procedure TALMacMapLibreView.FitBounds(
+            const ABounds: TALRectD;
+            const APadding: TALRectD;
+            const AAnimated: Boolean = False);
+begin
+  // Dummy
+end;
+
 {************************************}
 procedure TALMacMapLibreView.SetImage(
             const AResourceName: String;
             const AStream: TStream;
             const AScale: Single;
             const W, H: single;
-            const   AName: String);
+            const   AName: String;
+            const ATintColor: TalphaColor);
 begin
   // Dummy
 end;
@@ -5758,13 +5857,46 @@ begin
     '});');
 end;
 
+{**************************************}
+procedure TALWinMapLibreView.FitBounds(
+            const ABounds: TALRectD;
+            const APadding: TALRectD;
+            const AAnimated: Boolean = False);
+begin
+  if not FMapReady then raise Exception.Create('MapLibre is not initialized');
+  EvaluateJavaScript(
+    'window.map.fitBounds([' +
+      '[' +
+        ALFloatToStrW(ABounds.Left) + ',' +
+        ALFloatToStrW(ABounds.Bottom) +
+      '],' +
+      '[' +
+        ALFloatToStrW(ABounds.Right) + ',' +
+        ALFloatToStrW(ABounds.Top) +
+      ']' +
+    '],'+
+    '{' +
+      'padding: {' +
+        'left: ' + ALFloatToStrW(APadding.Left) + ',' +
+        'top: ' + ALFloatToStrW(APadding.Top) + ',' +
+        'right: ' + ALFloatToStrW(APadding.Right) + ',' +
+        'bottom: ' + ALFloatToStrW(APadding.Bottom) +
+      '},' +
+      'bearing: 0,' +
+      'pitch: 0,' +
+      'linear: true,' +
+      'animate: ' + ALBoolToStrW(AAnimated, 'true', 'false') +
+    '});');
+end;
+
 {************************************}
 procedure TALWinMapLibreView.SetImage(
             const AResourceName: String;
             const AStream: TStream;
             const AScale: Single;
             const W, H: single;
-            const   AName: String);
+            const   AName: String;
+            const ATintColor: TalphaColor);
 begin
   if not FMapReady then raise Exception.Create('MapLibre is not initialized');
   var LBitmap := ALCreateBitmapFromResource(
@@ -5777,7 +5909,7 @@ begin
                    False, // const AApplyMetadataOrientation: Boolean;
                    TALImageWrapMode.fit, // const AWrapMode: TALImageWrapMode;
                    TpointF.Create(0.5,0.5), // const ACropCenter: TpointF;
-                   TalphaColors.null, // const ATintColor: TalphaColor;
+                   ATintColor, // const ATintColor: TalphaColor;
                    0, // const ABlurRadius: single;
                    0, // const AXRadius: Single;
                    0); // const AYRadius: Single): CGImageRef;

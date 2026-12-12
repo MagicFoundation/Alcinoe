@@ -417,6 +417,8 @@ type
     {$ENDIF}
     function RecenterOnUserLocation(const AZoom: double; const AAnimated: Boolean = False): Boolean;
     procedure SetCenterCoordinate(const ALatitude, ALongitude: Double; const AZoom: double; const AAnimated: Boolean = False);
+    // ABounds: Left = West longitude, Top = North latitude, Right = East longitude, Bottom = South latitude
+    // APadding: in virtual pixels
     procedure FitBounds(
                 const ABounds: TALRectD;
                 const APadding: TALRectD;
@@ -2202,6 +2204,16 @@ begin
     NativeView.SetCenterCoordinate(ALatitude, ALongitude, AZoom, AAnimated);
 end;
 
+{******************************}
+procedure TALMapLibre.FitBounds(
+            const ABounds: TALRectD;
+            const APadding: TALRectD;
+            const AAnimated: Boolean = False);
+begin
+  if NativeView <> nil then
+    NativeView.FitBounds(ABounds, APadding, AAnimated);
+end;
+
 {*****************************}
 procedure TALMapLibre.SetImage(
             const AStream: TStream;
@@ -2212,16 +2224,6 @@ procedure TALMapLibre.SetImage(
 begin
   if NativeView <> nil then
     NativeView.SetImage(''{AResourceName}, AStream{AStream}, AScale, W, H, AName, ATintColor);
-end;
-
-{******************************}
-procedure TALMapLibre.FitBounds(
-            const ABounds: TALRectD;
-            const APadding: TALRectD;
-            const AAnimated: Boolean = False);
-begin
-  if NativeView <> nil then
-    NativeView.FitBounds(ABounds, APadding, AAnimated);
 end;
 
 {*****************************}

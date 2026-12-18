@@ -122,6 +122,8 @@ type
         FTextVariableAnchor: TArray<String>;
         FTextTranslate: TPointF;
         FTextTranslateAnchor: String;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize (out Dest: TSymbolLayerOptions);
@@ -155,6 +157,8 @@ type
         function SetTextVariableAnchor(const AValue: TArray<String>): PSymbolLayerOptions;
         function SetTextTranslate(const AValue: TPointF): PSymbolLayerOptions;
         function SetTextTranslateAnchor(const AValue: String): PSymbolLayerOptions;
+        function SetBelowLayerID(const AValue: String): PSymbolLayerOptions;
+        function SetAboveLayerID(const AValue: String): PSymbolLayerOptions;
         function SetVisibility(const AValue: String): PSymbolLayerOptions;
       end;
       // -----------------
@@ -169,6 +173,8 @@ type
         FLineDasharray: TArray<Single>;
         FLineTranslate: TPointF;
         FLineTranslateAnchor: String;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize(out Dest: TLineLayerOptions);
@@ -180,6 +186,8 @@ type
         function SetLineDasharray(const AValue: TArray<Single>): PLineLayerOptions;
         function SetLineTranslate(const AValue: TPointF): PLineLayerOptions;
         function SetLineTranslateAnchor(const AValue: String): PLineLayerOptions;
+        function SetBelowLayerID(const AValue: String): PLineLayerOptions;
+        function SetAboveLayerID(const AValue: String): PLineLayerOptions;
         function SetVisibility(const AValue: String): PLineLayerOptions;
       end;
       // -------------------
@@ -191,6 +199,8 @@ type
         FCirclePitchScale: String;
         FCircleTranslate: TPointF;
         FCircleTranslateAnchor: String;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize(out Dest: TCircleLayerOptions);
@@ -199,6 +209,8 @@ type
         function SetCirclePitchScale(const AValue: String): PCircleLayerOptions;
         function SetCircleTranslate(const AValue: TPointF): PCircleLayerOptions;
         function SetCircleTranslateAnchor(const AValue: String): PCircleLayerOptions;
+        function SetBelowLayerID(const AValue: String): PCircleLayerOptions;
+        function SetAboveLayerID(const AValue: String): PCircleLayerOptions;
         function SetVisibility(const AValue: String): PCircleLayerOptions;
       end;
       // -----------------
@@ -210,6 +222,8 @@ type
         FFillTranslate: TPointF;
         FFillTranslateAnchor: String;
         FFillPattern: String;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize(out Dest: TFillLayerOptions);
@@ -218,6 +232,8 @@ type
         function SetFillTranslate(const AValue: TPointF): PFillLayerOptions;
         function SetFillTranslateAnchor(const AValue: String): PFillLayerOptions;
         function SetFillPattern(const AValue: String): PFillLayerOptions;
+        function SetBelowLayerID(const AValue: String): PFillLayerOptions;
+        function SetAboveLayerID(const AValue: String): PFillLayerOptions;
         function SetVisibility(const AValue: String): PFillLayerOptions;
       end;
       // --------------------------
@@ -229,6 +245,8 @@ type
         FFillExtrusionVerticalGradient: Boolean;
         FFillExtrusionTranslate: TPointF;
         FFillExtrusionTranslateAnchor: String;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize(out Dest: TFillExtrusionLayerOptions);
@@ -237,6 +255,8 @@ type
         function SetFillExtrusionVerticalGradient(const AValue: Boolean): PFillExtrusionLayerOptions;
         function SetFillExtrusionTranslate(const AValue: TPointF): PFillExtrusionLayerOptions;
         function SetFillExtrusionTranslateAnchor(const AValue: String): PFillExtrusionLayerOptions;
+        function SetBelowLayerID(const AValue: String): PFillExtrusionLayerOptions;
+        function SetAboveLayerID(const AValue: String): PFillExtrusionLayerOptions;
         function SetVisibility(const AValue: String): PFillExtrusionLayerOptions;
       end;
       // --------------------
@@ -247,6 +267,8 @@ type
         FHeatmapRadius: Single;
         FHeatmapIntensity: Single;
         FHeatmapOpacity: Single;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize(out Dest: THeatmapLayerOptions);
@@ -254,6 +276,8 @@ type
         function SetHeatmapRadius(const AValue: Single): PHeatmapLayerOptions;
         function SetHeatmapIntensity(const AValue: Single): PHeatmapLayerOptions;
         function SetHeatmapOpacity(const AValue: Single): PHeatmapLayerOptions;
+        function SetBelowLayerID(const AValue: String): PHeatmapLayerOptions;
+        function SetAboveLayerID(const AValue: String): PHeatmapLayerOptions;
         function SetVisibility(const AValue: String): PHeatmapLayerOptions;
       end;
       // -------------------
@@ -269,6 +293,8 @@ type
         FRasterContrast: Single;
         FRasterResampling: String;
         FRasterFadeDuration: Single;
+        FBelowLayerID: String;
+        FAboveLayerID: String;
         FVisibility: String;
       public
         class operator Initialize(out Dest: TRasterLayerOptions);
@@ -281,6 +307,8 @@ type
         function SetRasterContrast(const AValue: Single): PRasterLayerOptions;
         function SetRasterResampling(const AValue: String): PRasterLayerOptions;
         function SetRasterFadeDuration(const AValue: Single): PRasterLayerOptions;
+        function SetBelowLayerID(const AValue: String): PRasterLayerOptions;
+        function SetAboveLayerID(const AValue: String): PRasterLayerOptions;
         function SetVisibility(const AValue: String): PRasterLayerOptions;
       end;
       // ----------------
@@ -908,7 +936,9 @@ type
                 const AGeoJSON: String;
                 const ALayout: String;
                 const APaint: String;
-                const AIsSymbolLayer: Boolean);
+                const AIsSymbolLayer: Boolean;
+                const ABelowLayerID: String;
+                const AAboveLayerID: String);
   protected
     function GetHtml: String;
     procedure DoWebMessage(const AMessage: string); override;
@@ -1228,6 +1258,8 @@ begin
   Result.FTextVariableAnchor := nil;
   Result.FTextTranslate := TPointF.Zero;
   Result.FTextTranslateAnchor := 'map';
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1434,6 +1466,20 @@ begin
   Result := @Self;
 end;
 
+{**************************************************************************************************}
+function TALMapLibre.TSymbolLayerOptions.SetBelowLayerID(const AValue: String): PSymbolLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{**************************************************************************************************}
+function TALMapLibre.TSymbolLayerOptions.SetAboveLayerID(const AValue: String): PSymbolLayerOptions;
+begin
+  FAboveLayerID := AValue;
+  Result := @Self;
+end;
+
 {************************************************************************************************}
 function TALMapLibre.TSymbolLayerOptions.SetVisibility(const AValue: String): PSymbolLayerOptions;
 begin
@@ -1458,6 +1504,8 @@ begin
   Result.FLineDasharray := nil;
   Result.FLineTranslate := TPointF.Zero;
   Result.FLineTranslateAnchor := 'map';
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1510,6 +1558,20 @@ begin
   Result := @Self;
 end;
 
+{**********************************************************************************************}
+function TALMapLibre.TLineLayerOptions.SetBelowLayerID(const AValue: String): PLineLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{**********************************************************************************************}
+function TALMapLibre.TLineLayerOptions.SetAboveLayerID(const AValue: String): PLineLayerOptions;
+begin
+  FAboveLayerID := AValue;
+  Result := @Self;
+end;
+
 {********************************************************************************************}
 function TALMapLibre.TLineLayerOptions.SetVisibility(const AValue: String): PLineLayerOptions;
 begin
@@ -1531,6 +1593,8 @@ begin
   Result.FCirclePitchScale := 'map';
   Result.FCircleTranslate := TPointF.Zero;
   Result.FCircleTranslateAnchor := 'map';
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1562,6 +1626,20 @@ begin
   Result := @Self;
 end;
 
+{**************************************************************************************************}
+function TALMapLibre.TCircleLayerOptions.SetBelowLayerID(const AValue: String): PCircleLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{**************************************************************************************************}
+function TALMapLibre.TCircleLayerOptions.SetAboveLayerID(const AValue: String): PCircleLayerOptions;
+begin
+  FAboveLayerID := AValue;
+  Result := @Self;
+end;
+
 {************************************************************************************************}
 function TALMapLibre.TCircleLayerOptions.SetVisibility(const AValue: String): PCircleLayerOptions;
 begin
@@ -1583,6 +1661,8 @@ begin
   Result.FFillTranslate := TPointF.Zero;
   Result.FFillTranslateAnchor := 'map';
   Result.FFillPattern := '';
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1614,6 +1694,20 @@ begin
   Result := @Self;
 end;
 
+{**********************************************************************************************}
+function TALMapLibre.TFillLayerOptions.SetBelowLayerID(const AValue: String): PFillLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{**********************************************************************************************}
+function TALMapLibre.TFillLayerOptions.SetAboveLayerID(const AValue: String): PFillLayerOptions;
+begin
+  FAboveLayerID := AValue;
+  Result := @Self;
+end;
+
 {********************************************************************************************}
 function TALMapLibre.TFillLayerOptions.SetVisibility(const AValue: String): PFillLayerOptions;
 begin
@@ -1635,6 +1729,8 @@ begin
   Result.FFillExtrusionVerticalGradient := True;
   Result.FFillExtrusionTranslate := TPointF.Zero;
   Result.FFillExtrusionTranslateAnchor := 'map';
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1666,6 +1762,20 @@ begin
   Result := @Self;
 end;
 
+{****************************************************************************************************************}
+function TALMapLibre.TFillExtrusionLayerOptions.SetBelowLayerID(const AValue: String): PFillExtrusionLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{****************************************************************************************************************}
+function TALMapLibre.TFillExtrusionLayerOptions.SetAboveLayerID(const AValue: String): PFillExtrusionLayerOptions;
+begin
+  FAboveLayerID := AValue;
+  Result := @Self;
+end;
+
 {**************************************************************************************************************}
 function TALMapLibre.TFillExtrusionLayerOptions.SetVisibility(const AValue: String): PFillExtrusionLayerOptions;
 begin
@@ -1686,6 +1796,8 @@ begin
   Result.FHeatmapRadius := 30;
   Result.FHeatmapIntensity := 1;
   Result.FHeatmapOpacity := 1;
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1707,6 +1819,20 @@ end;
 function TALMapLibre.THeatmapLayerOptions.SetHeatmapOpacity(const AValue: Single): PHeatmapLayerOptions;
 begin
   FHeatmapOpacity := AValue;
+  Result := @Self;
+end;
+
+{****************************************************************************************************}
+function TALMapLibre.THeatmapLayerOptions.SetBelowLayerID(const AValue: String): PHeatmapLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{****************************************************************************************************}
+function TALMapLibre.THeatmapLayerOptions.SetAboveLayerID(const AValue: String): PHeatmapLayerOptions;
+begin
+  FAboveLayerID := AValue;
   Result := @Self;
 end;
 
@@ -1735,6 +1861,8 @@ begin
   Result.FRasterContrast := 0;
   Result.FRasterResampling := 'linear';
   Result.FRasterFadeDuration := 300;
+  Result.FBelowLayerID := '';
+  Result.FAboveLayerID := '';
   Result.FVisibility := 'visible';
 end;
 
@@ -1791,6 +1919,20 @@ end;
 function TALMapLibre.TRasterLayerOptions.SetRasterFadeDuration(const AValue: Single): PRasterLayerOptions;
 begin
   FRasterFadeDuration := AValue;
+  Result := @Self;
+end;
+
+{**************************************************************************************************}
+function TALMapLibre.TRasterLayerOptions.SetBelowLayerID(const AValue: String): PRasterLayerOptions;
+begin
+  FBelowLayerID := AValue;
+  Result := @Self;
+end;
+
+{**************************************************************************************************}
+function TALMapLibre.TRasterLayerOptions.SetAboveLayerID(const AValue: String): PRasterLayerOptions;
+begin
+  FAboveLayerID := AValue;
   Result := @Self;
 end;
 
@@ -3356,7 +3498,15 @@ begin
 
       Assert(LIdx = LCount - 1);
       LLayer.setProperties(LProperties);
-      LStyle.addLayer(LLayer);
+
+      if (LOptions.FBelowLayerID <> '') and
+         (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+        LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+      else if (LOptions.FAboveLayerID <> '') and
+              (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+        LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+      else
+        LStyle.addLayer(LLayer);
 
     finally
       AlFreeAndNil(LProperties);
@@ -3448,7 +3598,15 @@ begin
 
       Assert(LIdx = LCount - 1);
       LLayer.setProperties(LProperties);
-      LStyle.addLayer(LLayer);
+
+      if (LOptions.FBelowLayerID <> '') and
+         (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+        LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+      else if (LOptions.FAboveLayerID <> '') and
+              (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+        LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+      else
+        LStyle.addLayer(LLayer);
 
     finally
       AlFreeAndNil(LProperties);
@@ -3524,7 +3682,15 @@ begin
 
       Assert(LIdx = LCount - 1);
       LLayer.setProperties(LProperties);
-      LStyle.addLayer(LLayer);
+
+      if (LOptions.FBelowLayerID <> '') and
+         (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+        LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+      else if (LOptions.FAboveLayerID <> '') and
+              (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+        LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+      else
+        LStyle.addLayer(LLayer);
 
     finally
       AlFreeAndNil(LProperties);
@@ -3600,7 +3766,15 @@ begin
 
       Assert(LIdx = LCount - 1);
       LLayer.setProperties(LProperties);
-      LStyle.addLayer(LLayer);
+
+      if (LOptions.FBelowLayerID <> '') and
+         (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+        LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+      else if (LOptions.FAboveLayerID <> '') and
+              (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+        LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+      else
+        LStyle.addLayer(LLayer);
 
     finally
       AlFreeAndNil(LProperties);
@@ -3671,7 +3845,15 @@ begin
 
       Assert(LIdx = LCount - 1);
       LLayer.setProperties(LProperties);
-      LStyle.addLayer(LLayer);
+
+      if (LOptions.FBelowLayerID <> '') and
+         (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+        LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+      else if (LOptions.FAboveLayerID <> '') and
+              (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+        LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+      else
+        LStyle.addLayer(LLayer);
 
     finally
       AlFreeAndNil(LProperties);
@@ -3730,7 +3912,15 @@ begin
 
       Assert(LIdx = LCount - 1);
       LLayer.setProperties(LProperties);
-      LStyle.addLayer(LLayer);
+
+      if (LOptions.FBelowLayerID <> '') and
+         (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+        LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+      else if (LOptions.FAboveLayerID <> '') and
+              (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+        LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+      else
+        LStyle.addLayer(LLayer);
 
     finally
       AlFreeAndNil(LProperties);
@@ -3804,7 +3994,15 @@ begin
 
     Assert(LIdx = LCount - 1);
     LLayer.setProperties(LProperties);
-    LStyle.addLayer(LLayer);
+
+    if (LOptions.FBelowLayerID <> '') and
+       (LStyle.getLayer(StringToJString(LOptions.FBelowLayerID)) <> nil) then
+      LStyle.addLayerBelow(LLayer, StringToJString(LOptions.FBelowLayerID))
+    else if (LOptions.FAboveLayerID <> '') and
+            (LStyle.getLayer(StringToJString(LOptions.FAboveLayerID)) <> nil) then
+      LStyle.addLayerAbove(LLayer, StringToJString(LOptions.FAboveLayerID))
+    else
+      LStyle.addLayer(LLayer);
 
   finally
     AlFreeAndNil(LProperties);
@@ -4509,7 +4707,7 @@ begin
   LInsets.bottom := APadding.Bottom;
 
   View.setVisibleCoordinateBounds(
-    LBounds, // visibleCoordinateBounds: MLNCoordinateBounds;
+    LBounds, // bounds: MLNCoordinateBounds;
     LInsets, // insets: UIEdgeInsets;
     AAnimated); // animated: Boolean
 end;
@@ -4686,7 +4884,13 @@ begin
         LLayer.setTextTranslationAnchor(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(StrToNSStr(LOptions.FTextTranslateAnchor))));
         LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-        LStyle.addLayer(LLayer);
+        var LBelowLayer: MLNStyleLayer := nil;
+        var LAboveLayer: MLNStyleLayer := nil;
+        if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+        if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+        if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+        else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+        else LStyle.addLayer(LLayer);
 
       finally
         LLayer.release;
@@ -4767,7 +4971,13 @@ begin
         LLayer.setLineTranslationAnchor(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(StrToNSStr(LOptions.FLineTranslateAnchor))));
         LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-        LStyle.addLayer(LLayer);
+        var LBelowLayer: MLNStyleLayer := nil;
+        var LAboveLayer: MLNStyleLayer := nil;
+        if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+        if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+        if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+        else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+        else LStyle.addLayer(LLayer);
 
       finally
         LLayer.release;
@@ -4839,7 +5049,13 @@ begin
         LLayer.setCircleTranslationAnchor(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(StrToNSStr(LOptions.FCircleTranslateAnchor))));
         LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-        LStyle.addLayer(LLayer);
+        var LBelowLayer: MLNStyleLayer := nil;
+        var LAboveLayer: MLNStyleLayer := nil;
+        if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+        if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+        if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+        else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+        else LStyle.addLayer(LLayer);
 
       finally
         LLayer.release;
@@ -4908,7 +5124,13 @@ begin
           LLayer.setFillPattern(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(StrToNSStr(LOptions.FFillPattern))));
         LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-        LStyle.addLayer(LLayer);
+        var LBelowLayer: MLNStyleLayer := nil;
+        var LAboveLayer: MLNStyleLayer := nil;
+        if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+        if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+        if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+        else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+        else LStyle.addLayer(LLayer);
 
       finally
         LLayer.release;
@@ -4975,7 +5197,13 @@ begin
         LLayer.setFillExtrusionTranslationAnchor(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(StrToNSStr(LOptions.FFillExtrusionTranslateAnchor))));
         LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-        LStyle.addLayer(LLayer);
+        var LBelowLayer: MLNStyleLayer := nil;
+        var LAboveLayer: MLNStyleLayer := nil;
+        if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+        if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+        if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+        else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+        else LStyle.addLayer(LLayer);
 
       finally
         LLayer.release;
@@ -5034,7 +5262,13 @@ begin
         LLayer.setHeatmapOpacity(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(TNSNumber.OCClass.numberWithDouble(LOptions.FHeatmapOpacity))));
         LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-        LStyle.addLayer(LLayer);
+        var LBelowLayer: MLNStyleLayer := nil;
+        var LAboveLayer: MLNStyleLayer := nil;
+        if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+        if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+        if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+        else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+        else LStyle.addLayer(LLayer);
 
       finally
         LLayer.release;
@@ -5092,7 +5326,13 @@ begin
       LLayer.setRasterFadeDuration(TNSExpression.OCClass.expressionForConstantValue(NSObjectToID(TNSNumber.OCClass.numberWithDouble(LOptions.FRasterFadeDuration))));
       LLayer.setVisible(LOptions.FVisibility <> 'none');
 
-      LStyle.addLayer(LLayer);
+      var LBelowLayer: MLNStyleLayer := nil;
+      var LAboveLayer: MLNStyleLayer := nil;
+      if (LOptions.FBelowLayerID <> '') then LBelowLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FBelowLayerID));
+      if (LOptions.FAboveLayerID <> '') then LAboveLayer := LStyle.layerWithIdentifier(StrToNSStr(LOptions.FAboveLayerID));
+      if LBelowLayer <> nil then LStyle.insertLayerBelow(LLayer, LBelowLayer)
+      else if LAboveLayer <> nil then LStyle.insertLayerAbove(LLayer, LAboveLayer)
+      else LStyle.addLayer(LLayer);
 
     finally
       LLayer.release;
@@ -5975,7 +6215,9 @@ procedure TALWinMapLibreView.SetGeoJsonLayer(
             const AGeoJSON: String;
             const ALayout: String;
             const APaint: String;
-            const AIsSymbolLayer: Boolean);
+            const AIsSymbolLayer: Boolean;
+            const ABelowLayerID: String;
+            const AAboveLayerID: String);
 begin
   if not FMapReady then raise Exception.Create('MapLibre is not initialized');
   var LScript :=
@@ -5987,13 +6229,24 @@ begin
           'if (!source) map.addSource(id, {type: "geojson", data: data});' +
           'else source.setData(data);' +
           'if (!map.getLayer(id)) {' +
+            'const belowId = ' + ALJsonEncodeTextW(ABelowLayerID) + ';' +
+            'const aboveId = ' + ALJsonEncodeTextW(AAboveLayerID) + ';' +
+            'let beforeId;' +
+            'if (belowId && map.getLayer(belowId)) {' +
+              'beforeId = belowId;' +
+            '} else if (aboveId && map.getLayer(aboveId)) {' +
+              'const layers = map.getStyle().layers;' +
+              'const index = layers.findIndex(layer => layer.id === aboveId);' +
+              'if (index >= 0 && index + 1 < layers.length) ' +
+                'beforeId = layers[index + 1].id;' +
+            '}' +
             'map.addLayer({' +
               'id: id,' +
               'type: ' + ALJsonEncodeTextW(AType) + ',' +
               'source: id,' +
               'layout: {' + ALayout + '},' +
               'paint: {' + APaint + '}' +
-            '});' +
+            '}, beforeId);' +
           '}';
   if AIsSymbolLayer then
     LScript := LScript + 'if (!window.symbolLayerIds.includes(id)) window.symbolLayerIds.push(id);';
@@ -6075,7 +6328,7 @@ begin
   if LLayout <> '' then Delete(LLayout, Length(LLayout), 1);
   if LPaint <> '' then Delete(LPaint, Length(LPaint), 1);
 
-  SetGeoJsonLayer(AId, 'symbol', AGeoJSON, LLayout, LPaint, True{AIsSymbolLayer});
+  SetGeoJsonLayer(AId, 'symbol', AGeoJSON, LLayout, LPaint, True{AIsSymbolLayer}, LOptions.FBelowLayerID, LOptions.FAboveLayerID);
 end;
 
 {****************************************************************************************************************************************}
@@ -6115,7 +6368,7 @@ begin
   if LLayout <> '' then Delete(LLayout, Length(LLayout), 1);
   if LPaint <> '' then Delete(LPaint, Length(LPaint), 1);
 
-  SetGeoJsonLayer(AId, 'line', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer});
+  SetGeoJsonLayer(AId, 'line', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer}, LOptions.FBelowLayerID, LOptions.FAboveLayerID);
 end;
 
 {********************************************************************************************************************************************}
@@ -6145,7 +6398,7 @@ begin
   if LLayout <> '' then Delete(LLayout, Length(LLayout), 1);
   if LPaint <> '' then Delete(LPaint, Length(LPaint), 1);
 
-  SetGeoJsonLayer(AId, 'circle', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer});
+  SetGeoJsonLayer(AId, 'circle', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer}, LOptions.FBelowLayerID, LOptions.FAboveLayerID);
 end;
 
 {****************************************************************************************************************************************}
@@ -6176,7 +6429,7 @@ begin
   if LLayout <> '' then Delete(LLayout, Length(LLayout), 1);
   if LPaint <> '' then Delete(LPaint, Length(LPaint), 1);
 
-  SetGeoJsonLayer(AId, 'fill', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer});
+  SetGeoJsonLayer(AId, 'fill', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer}, LOptions.FBelowLayerID, LOptions.FAboveLayerID);
 end;
 
 {**********************************************************************************************************************************************************}
@@ -6203,7 +6456,7 @@ begin
   if LLayout <> '' then Delete(LLayout, Length(LLayout), 1);
   if LPaint <> '' then Delete(LPaint, Length(LPaint), 1);
 
-  SetGeoJsonLayer(AId, 'fill-extrusion', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer});
+  SetGeoJsonLayer(AId, 'fill-extrusion', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer}, LOptions.FBelowLayerID, LOptions.FAboveLayerID);
 end;
 
 {**********************************************************************************************************************************************}
@@ -6229,7 +6482,7 @@ begin
   if LLayout <> '' then Delete(LLayout, Length(LLayout), 1);
   if LPaint <> '' then Delete(LPaint, Length(LPaint), 1);
 
-  SetGeoJsonLayer(AId, 'heatmap', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer});
+  SetGeoJsonLayer(AId, 'heatmap', AGeoJSON, LLayout, LPaint, False{AIsSymbolLayer}, LOptions.FBelowLayerID, LOptions.FAboveLayerID);
 end;
 
 {****************************************************************************************************************************************************************************************************************}
@@ -6269,13 +6522,24 @@ begin
       'if (map.getLayer(id)) map.removeLayer(id);' +
       'if (map.getSource(id)) map.removeSource(id);' +
       'map.addSource(id, {type: "raster", ' + LSource + ', tileSize: ' + ALIntToStrW(ATileSize) + '});' +
+      'const belowId = ' + ALJsonEncodeTextW(LOptions.FBelowLayerID) + ';' +
+      'const aboveId = ' + ALJsonEncodeTextW(LOptions.FAboveLayerID) + ';' +
+      'let beforeId;' +
+      'if (belowId && map.getLayer(belowId)) {' +
+        'beforeId = belowId;' +
+      '} else if (aboveId && map.getLayer(aboveId)) {' +
+        'const layers = map.getStyle().layers;' +
+        'const index = layers.findIndex(layer => layer.id === aboveId);' +
+        'if (index >= 0 && index + 1 < layers.length) ' +
+          'beforeId = layers[index + 1].id;' +
+      '}' +
       'map.addLayer({' +
         'id: id,' +
         'type: "raster",' +
         'source: id,' +
         'layout: {' + LLayout + '},' +
         'paint: {' + LPaint + '}' +
-      '});' +
+      '}, beforeId);' +
     '})();');
 end;
 

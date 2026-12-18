@@ -162,9 +162,11 @@ type
     //function layers: NSArray; cdecl;
     function layerWithIdentifier(identifier: NSString): MLNStyleLayer; cdecl;
     procedure addLayer(layer: MLNStyleLayer); cdecl;
-    //procedure insertLayer(layer: MLNStyleLayer; atIndex: NSUInteger); cdecl; overload;
-    //procedure insertLayer(layer: MLNStyleLayer; belowLayer: MLNStyleLayer); cdecl; overload;
-    //procedure insertLayer(layer: MLNStyleLayer; aboveLayer: MLNStyleLayer); cdecl; overload;
+    procedure insertLayer(layer: MLNStyleLayer; atIndex: NSUInteger); cdecl; overload;
+    [MethodName('insertLayer:belowLayer:')]
+    procedure insertLayerBelow(layer: MLNStyleLayer; belowLayer: MLNStyleLayer); cdecl;
+    [MethodName('insertLayer:aboveLayer:')]
+    procedure insertLayerAbove(layer: MLNStyleLayer; aboveLayer: MLNStyleLayer); cdecl;
     procedure removeLayer(layer: MLNStyleLayer); cdecl;
     //function imageForName(name: NSString): UIImage; cdecl;
     procedure setImage(image: UIImage; forName: NSString); cdecl;
@@ -879,10 +881,9 @@ type
     //procedure resetNorth; cdecl;
     //procedure resetPosition; cdecl;
     function visibleCoordinateBounds: MLNCoordinateBounds; cdecl;
-    procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds); cdecl; overload;
-    procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; animated: Boolean); cdecl; overload;
-    procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
-    //procedure setVisibleCoordinateBounds(visibleCoordinateBounds: MLNCoordinateBounds; insets: UIEdgeInsets; animated: Boolean; completion: Pointer); cdecl; overload;
+    procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds; animated: Boolean); cdecl; overload;
+    procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds; edgePadding: UIEdgeInsets; animated: Boolean); cdecl; overload;
+    //procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds; edgePadding: UIEdgeInsets; animated: Boolean; completionHandler: Pointer); cdecl; overload;
     //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
     //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; insets: UIEdgeInsets; direction: Double; duration: NSTimeInterval; &function: CAMediaTimingFunction; completion: Pointer); cdecl; overload;
     //procedure showAnnotations(annotations: NSArray; animated: Boolean); cdecl; overload;

@@ -1666,9 +1666,9 @@ type
     //procedure addImagesAsync(hashMap: JHashMap; b: Boolean); cdecl; overload;
     //procedure addImagesAsync(hashMap: JHashMap; b: Boolean; list: JList; list1: JList; imageContent: JImageContent); cdecl; overload;
     procedure addLayer(layer: JLayer); cdecl;
-    //procedure addLayerAbove(layer: JLayer; string_: JString); cdecl;
-    //procedure addLayerAt(layer: JLayer; i: Integer); cdecl;
-    //procedure addLayerBelow(layer: JLayer; string_: JString); cdecl;
+    procedure addLayerAbove(layer: JLayer; above: JString); cdecl;
+    procedure addLayerAt(layer: JLayer; index: Integer); cdecl;
+    procedure addLayerBelow(layer: JLayer; below: JString); cdecl;
     procedure addSource(source: JSource); cdecl;
     //function getImage(string_: JString): JBitmap; cdecl;
     //function getJson: JString; cdecl;

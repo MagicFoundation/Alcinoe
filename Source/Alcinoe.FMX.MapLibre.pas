@@ -4708,7 +4708,7 @@ begin
 
   View.setVisibleCoordinateBounds(
     LBounds, // bounds: MLNCoordinateBounds;
-    LInsets, // insets: UIEdgeInsets;
+    LInsets, // edgePadding: UIEdgeInsets;
     AAnimated); // animated: Boolean
 end;
 

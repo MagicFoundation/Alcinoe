@@ -881,11 +881,12 @@ type
     //procedure resetNorth; cdecl;
     //procedure resetPosition; cdecl;
     function visibleCoordinateBounds: MLNCoordinateBounds; cdecl;
+    procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds); cdecl; overload;
     procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds; animated: Boolean); cdecl; overload;
     procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds; edgePadding: UIEdgeInsets; animated: Boolean); cdecl; overload;
     //procedure setVisibleCoordinateBounds(bounds: MLNCoordinateBounds; edgePadding: UIEdgeInsets; animated: Boolean; completionHandler: Pointer); cdecl; overload;
-    //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
-    //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; insets: UIEdgeInsets; direction: Double; duration: NSTimeInterval; &function: CAMediaTimingFunction; completion: Pointer); cdecl; overload;
+    procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; edgePadding: UIEdgeInsets; animated: Boolean); cdecl; overload;
+    //procedure setVisibleCoordinates(coordinates: Pointer; count: NSUInteger; edgePadding: UIEdgeInsets; direction: Double; duration: NSTimeInterval; &function: CAMediaTimingFunction; completion: Pointer); cdecl; overload;
     //procedure showAnnotations(annotations: NSArray; animated: Boolean); cdecl; overload;
     //procedure showAnnotations(annotations: NSArray; insets: UIEdgeInsets; animated: Boolean); cdecl; overload;
     //procedure showAnnotations(annotations: NSArray; insets: UIEdgeInsets; animated: Boolean; completion: Pointer); cdecl; overload;

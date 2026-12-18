@@ -4706,6 +4706,7 @@ begin
   LInsets.right := APadding.Right;
   LInsets.bottom := APadding.Bottom;
 
+  View.layoutIfNeeded;
   View.setVisibleCoordinateBounds(
     LBounds, // bounds: MLNCoordinateBounds;
     LInsets, // edgePadding: UIEdgeInsets;

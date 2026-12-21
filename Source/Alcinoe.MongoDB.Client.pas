@@ -34,8 +34,8 @@ type
     type
       // -----------------
       // TDocumentCallback
-      TOnDocumentObjProc = procedure(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer) of object;
-      TOnDocumentRefProc = reference to procedure(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer);
+      TOnDocumentObjProc = procedure(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer; var AContinue: Boolean) of object;
+      TOnDocumentRefProc = reference to procedure(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer; var AContinue: Boolean);
   private
     type
       // ---------------------------
@@ -52,8 +52,8 @@ type
     class threadvar FSession: Pmongoc_client_session_t;
   private
     FPool: Pmongoc_client_pool_t;
-    procedure OnDocumentToRefProc(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer);
-    procedure OnDocumentToJSon(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer);
+    procedure OnDocumentToRefProc(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer; var AContinue: Boolean);
+    procedure OnDocumentToJSon(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer; var AContinue: Boolean);
   protected
     function FindAndModify(
                const ADatabaseName: AnsiString;
@@ -706,14 +706,14 @@ begin
   inherited;
 end;
 
-{***************************************************************************************************************}
-procedure TALMongoDBClient.OnDocumentToRefProc(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer);
+{***************************************************************************************************************************************}
+procedure TALMongoDBClient.OnDocumentToRefProc(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer; var AContinue: Boolean);
 begin
-  TOnDocumentToRefProcContext(AContext).OnDocumentRefProc(Sender, ADoc, TOnDocumentToRefProcContext(AContext).Context);
+  TOnDocumentToRefProcContext(AContext).OnDocumentRefProc(Sender, ADoc, TOnDocumentToRefProcContext(AContext).Context, AContinue);
 end;
 
-{************************************************************************************************************}
-procedure TALMongoDBClient.OnDocumentToJSon(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer);
+{************************************************************************************************************************************}
+procedure TALMongoDBClient.OnDocumentToJSon(Sender: TObject; var ADoc: TALJsonNodeA; const AContext: Pointer; var AContinue: Boolean);
 begin
   TALJSONArrayNodeA(AContext).ChildNodes.Add(ADoc);
   ADoc := Nil;
@@ -952,15 +952,17 @@ begin
               try
 
                 var LPbson: Pbson_t;
+                var LContinue: Boolean := True;
                 while mongoc_cursor_next(LCursor, @LPbson) do begin
                   if LPbson = nil then raise Exception.Create('mongoc_cursor_next failed');
                   LStream.SetPointer(bson_get_data(LPbson), LPbson^.len);
                   var LDoc := TALJSONDocumentA.CreateFromBSONStream(LStream);
                   try
-                    AOnDocument(Self, LDoc, AContext);
+                    AOnDocument(Self, LDoc, AContext, LContinue);
                   finally
                     ALFreeAndNil(LDoc);
                   end;
+                  if not LContinue then break;
                 end;
 
                 var LError: bson_error_t;

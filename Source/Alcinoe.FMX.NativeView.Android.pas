@@ -35,6 +35,7 @@ type
     FCaptureBitmap: JBitmap;
     FCaptureCanvas: JCanvas;
     FVisible: Boolean;
+    FHasLayoutSize: Boolean;
     FFocusChangedListener: TALAndroidFocusChangedListener;
     procedure BeforeDestroyFormHandleListener(const Sender: TObject; const AMessage: TMessage);
     procedure AfterCreateFormHandleListener(const Sender: TObject; const AMessage: TMessage);
@@ -109,6 +110,7 @@ begin
   inherited;
 
   FVisible := True;
+  FHasLayoutSize := False;
 
   FLayout := CreateLayout;
   FLayout.setClipChildren(False);
@@ -285,7 +287,16 @@ end;
 {*****************************************}
 procedure TALAndroidNativeView.UpdateFrame;
 begin
-  If Visible then begin
+  // UpdateFrame is called each time the control moves or is resized (for example
+  // at every step of a scroll), so for performance reasons a hidden view is skipped
+  // and its frame is refreshed by SetVisible when it is shown again.
+  // However, a hidden view that has never been sized (its LayoutParams are still
+  // 0x0) must not be skipped. Android applies the size asynchronously, during the
+  // next layout pass, so the view would still be 0x0 when ShowNativeView calls
+  // SetFocus right after SetVisible. Since Android 9 (API 28) a view with a zero
+  // area is not focusable: requestFocus would fail and the virtual keyboard would
+  // not be shown.
+  If Visible or (not FHasLayoutSize) then begin
     {$IF defined(DEBUG)}
     //ALLog(Classname + '.UpdateFrame');
     {$ENDIF}
@@ -326,6 +337,7 @@ begin
       LParam.bottomMargin := -R.Height;
       Layout.setLayoutParams(LParam);
     end;
+    FHasLayoutSize := (R.Width > 0) and (R.Height > 0);
     if Layout.getX <> R.Left then
       Layout.setX(R.Left);
     if Layout.getY <> R.Top then

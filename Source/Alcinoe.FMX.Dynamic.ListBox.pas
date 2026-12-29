@@ -1463,6 +1463,18 @@ begin
 
         EnumControls(
           function (Control: TALDynamicControl): TEnumProcResult
+
+            {~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~}
+            procedure ReplaceChildControls(const APreservedControl, ANewControl: TALDynamicControl);
+            begin
+              for var I := APreservedControl.ControlsCount - 1 downto 0 do begin
+                var LControl := APreservedControl.Controls[I];
+                ALFreeAndNil(LControl, true{ADelayed});
+              end;
+              while ANewControl.ControlsCount > 0 do
+                ANewControl.Controls[0].Owner := APreservedControl;
+            end;
+
           begin
             Result := TEnumProcResult.Continue;
             if Control is TALDynamicImage then begin
@@ -1470,6 +1482,7 @@ begin
               if LImage.ResourceName <> '' then begin
                 for var I := 0 to LImages.count - 1 do begin
                   if LImages[I].ResourceName = LImage.ResourceName then begin
+                    ReplaceChildControls(LImages[I], LImage);
                     LImages[I].Owner := LImage.Owner;
                     LImages[I].Index := LImage.Index;
                     LImages.ExtractAt(I);
@@ -1485,6 +1498,7 @@ begin
               if LVideoPlayerSurface.DataSource <> '' then begin
                 for var I := 0 to LVideoPlayerSurfaces.count - 1 do begin
                   if LVideoPlayerSurfaces[I].DataSource = LVideoPlayerSurface.DataSource then begin
+                    ReplaceChildControls(LVideoPlayerSurfaces[I], LVideoPlayerSurface);
                     LVideoPlayerSurfaces[I].Owner := LVideoPlayerSurface.Owner;
                     LVideoPlayerSurfaces[I].Index := LVideoPlayerSurface.Index;
                     LVideoPlayerSurfaces.ExtractAt(I);

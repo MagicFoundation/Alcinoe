@@ -20,6 +20,7 @@ uses
   {$IF defined(IOS)}
   System.TypInfo,
   Macapi.ObjectiveC,
+  iOSapi.CoreGraphics,
   iOSapi.UIKit,
   iOSapi.Foundation,
   Alcinoe.iOSApi.MapLibre,
@@ -71,6 +72,9 @@ type
       // --------------
       // TMapClickEvent
       TMapClickEvent = procedure(Sender: TObject; const ALatitude: Double; Const ALongitude: Double) of object;
+      // ----------------
+      // TSymbolDragEvent
+      TSymbolDragEvent = procedure(Sender: TObject; const ALayerID: String; const ASymbolID: String; const ALatitude: Double; Const ALongitude: Double) of object;
       // ---------------
       // TCameraPosition
       TCameraPosition = record
@@ -404,6 +408,7 @@ type
     FOnScale: TNotifyEvent;
     FOnScaleBegin: TNotifyEvent;
     FOnScaleEnd: TNotifyEvent;
+    FOnSymbolDrag: TSymbolDragEvent;
     {$IF defined(android)}
     function GetNativeView: TALAndroidMapLibreView;
     {$ELSEIF defined(IOS)}
@@ -578,6 +583,12 @@ type
     property OnScale: TNotifyEvent read FOnScale write FOnScale;
     property OnScaleBegin: TNotifyEvent read FOnScaleBegin write FOnScaleBegin;
     property OnScaleEnd: TNotifyEvent read FOnScaleEnd write FOnScaleEnd;
+    /// <summary>
+    ///   Fired while the user drags a symbol whose GeoJSON feature has the property
+    ///   "draggable": true. ALatitude/ALongitude is the new location of the symbol.
+    ///   The symbol is not moved automatically: call SetSymbolLayer to move it.
+    /// </summary>
+    property OnSymbolDrag: TSymbolDragEvent read FOnSymbolDrag write FOnSymbolDrag;
   end;
 
 {$REGION ' ANDROID'}
@@ -668,6 +679,21 @@ type
         constructor Create(const AMapLibreView: TALAndroidMapLibreView);
         function onMapClick(point: JLatLng): Boolean; cdecl;
       end;
+      // ----------------
+      // TOnTouchListener
+      TOnTouchListener = class(TJavaLocal, JView_OnTouchListener)
+      private
+        FMapLibreView: TALAndroidMapLibreView;
+        FPointerId: Integer; // Finger that drags the symbol, -1 if none
+        FDragLayerID: String;
+        FDragSymbolID: String;
+        FDragStartPoint: TPointF;
+        FDragOffset: TALLatLng; // Offset between the finger and the location of the symbol
+        FDragging: Boolean;
+      public
+        constructor Create(const AMapLibreView: TALAndroidMapLibreView);
+        function onTouch(v: JView; event: JMotionEvent): Boolean; cdecl;
+      end;
       // -----------------------
       // TOnCompassTouchListener
       TOnCompassTouchListener = class(TJavaLocal, JView_OnTouchListener)
@@ -718,6 +744,7 @@ type
     FOnDidFinishLoadingStyleListener: TOnDidFinishLoadingStyleListener;
     FOnDidFinishRenderingMapListener: TOnDidFinishRenderingMapListener;
     FOnDidBecomeIdleListener: TOnDidBecomeIdleListener;
+    FOnTouchListener: TOnTouchListener;
     FOnCameraMoveStartedListener: TOnCameraMoveStartedListener;
     FOnCameraMoveListener: TOnCameraMoveListener;
     FOnCameraIdleListener: TOnCameraIdleListener;
@@ -795,18 +822,29 @@ type
         procedure mapViewPan(sender: UIPanGestureRecognizer); cdecl;
         procedure mapViewPinch(sender: UIPinchGestureRecognizer); cdecl;
         procedure mapViewRotate(sender: UIRotationGestureRecognizer); cdecl;
+        procedure mapViewSymbolDrag(sender: UILongPressGestureRecognizer); cdecl;
+        [MethodName('gestureRecognizer:shouldReceiveTouch:')]
+        function gestureRecognizerShouldReceiveTouch(gestureRecognizer: UIGestureRecognizer; shouldReceiveTouch: UITouch): Boolean; cdecl;
       end;
       // ----------------
       // TMapViewDelegate
       TMapViewDelegate = class(TOCLocal, MLNMapViewDelegate, IMapViewGestureHandler)
       private
         FMapLibreView: TALIosMapLibreView;
+        FDragLayerID: String;
+        FDragSymbolID: String;
+        FDragStartPoint: TPointF;
+        FDragOffset: TALLatLng; // Offset between the finger and the location of the symbol
+        FDragging: Boolean;
       public
         constructor Create(const AMapLibreView: TALIosMapLibreView);
         procedure mapViewTap(sender: UITapGestureRecognizer); cdecl;
         procedure mapViewPan(sender: UIPanGestureRecognizer); cdecl;
         procedure mapViewPinch(sender: UIPinchGestureRecognizer); cdecl;
         procedure mapViewRotate(sender: UIRotationGestureRecognizer); cdecl;
+        procedure mapViewSymbolDrag(sender: UILongPressGestureRecognizer); cdecl;
+        [MethodName('gestureRecognizer:shouldReceiveTouch:')]
+        function gestureRecognizerShouldReceiveTouch(gestureRecognizer: UIGestureRecognizer; shouldReceiveTouch: UITouch): Boolean; cdecl;
         [MethodName('mapView:regionWillChangeWithReason:animated:')]
         procedure mapViewRegionWillChangeWithReasonAnimated(mapView: MLNMapView; regionWillChangeWithReason: MLNCameraChangeReason; animated: Boolean); cdecl;
         [MethodName('mapView:regionIsChangingWithReason:')]
@@ -826,6 +864,7 @@ type
     FMapViewPanGestureRecognizer: UIPanGestureRecognizer;
     FMapViewPinchGestureRecognizer: UIPinchGestureRecognizer;
     FMapViewRotationGestureRecognizer: UIRotationGestureRecognizer;
+    FMapViewSymbolDragLongPressGestureRecognizer: UILongPressGestureRecognizer;
     FLoadingSpinnerView: UIView;
     FSymbolLayerIds: TALStringListW;
     function GetView: MLNMapView;
@@ -1001,7 +1040,6 @@ uses
   FMX.Platform.Android,
   {$ENDIF}
   {$IF defined(IOS)}
-  iOSapi.CoreGraphics,
   iOSapi.CoreLocation,
   Macapi.ObjCRuntime,
   Macapi.Helpers,
@@ -2180,6 +2218,7 @@ begin
   FOnScale := nil;
   FOnScaleBegin := nil;
   FOnScaleEnd := nil;
+  FOnSymbolDrag := nil;
   FStyleJSON := '';
   FStyleUrl := '';
   FShowsUserLocation := False;
@@ -2785,8 +2824,11 @@ begin
   ALLog('TALAndroidMapLibreView.TOnMapClickListener.onMapClick');
   {$ENDIF}
 
+  //
   // Return: True if this click should be consumed and not passed further to
   // other listeners registered afterwards, false otherwise.
+  //
+
   Result := True;
 
   if FMapLibreView.FMaplibreMap = nil then Exit;
@@ -2808,15 +2850,12 @@ begin
 
       for var I := 0 to LFeatures.size - 1 do begin
         var LFeature := TJFeature.Wrap(TAndroidHelper.JObjectToID(LFeatures.get(I)));
-        if (LFeature = nil) or (not LFeature.hasProperty(StringToJString('id'))) then Continue;
-        var LSymbolID := LFeature.getStringProperty(StringToJString('id'));
-        if LSymbolID = nil then Continue;
-
+        if LFeature = nil then Continue;
         if Assigned(FMapLibreView.Control.FOnSymbolClick) then
           FMapLibreView.Control.FOnSymbolClick(
             FMapLibreView.Control, // Sender: TObject;
             LLayerIDStr, // const ALayerID: String;
-            JStringToString(LSymbolID)); // const ASymbolID: String
+            JStringToString(LFeature.getStringProperty(StringToJString('id')))); // const ASymbolID: String
 
         Exit;
       end;
@@ -2831,6 +2870,114 @@ begin
       FMapLibreView.Control,
       point.getLatitude,
       point.getLongitude);
+end;
+
+{******************************************************************************************************}
+constructor TALAndroidMapLibreView.TOnTouchListener.Create(const AMapLibreView: TALAndroidMapLibreView);
+begin
+  inherited Create;
+  FMapLibreView := AMapLibreView;
+  FPointerId := -1;
+  FDragLayerID := '';
+  FDragSymbolID := '';
+  FDragStartPoint := TPointF.Zero;
+  FDragOffset := TALLatLng.Create(ALNullLatLng, ALNullLatLng);
+  FDragging := False;
+end;
+
+{***********************************************************************************************}
+function TALAndroidMapLibreView.TOnTouchListener.onTouch(v: JView; event: JMotionEvent): Boolean;
+begin
+
+  {$IF defined(DEBUG)}
+  ALLog('TALAndroidMapLibreView.TOnTouchListener.onTouch');
+  {$ENDIF}
+
+  //
+  // When the result is True, the event is not forwarded
+  // to the map, so the map is not panned
+  //
+
+  Result := False;
+
+  var LAction := event.getActionMasked;
+  var LPoint := TJPointF.JavaClass.init(event.getX, event.getY);
+
+  if LAction <> TJMotionEvent.JavaClass.ACTION_DOWN then begin
+    if event.getPointerId(0) = FPointerId then begin
+      if LAction = TJMotionEvent.JavaClass.ACTION_MOVE then begin
+        // Ignore the small movements of the finger, so that a tap is not seen as a drag
+        if (not FDragging) and (TPointF.Create(LPoint.x, LPoint.y).Distance(FDragStartPoint) < 8 * ALGetScreenScale) then Exit(True);
+        FDragging := True;
+        var LLatLng := FMapLibreView.FMaplibreMap.getProjection.fromScreenLocation(LPoint);
+        var LLatitude: Double := EnsureRange(LLatLng.getLatitude + FDragOffset.Latitude, -85.05112878, 85.05112878);
+        var LLongitude: Double := LLatLng.getLongitude + FDragOffset.Longitude;
+        LLongitude := LLongitude - 360 * Floor((LLongitude + 180) / 360);
+        if Assigned(FMapLibreView.Control.FOnSymbolDrag) then
+          FMapLibreView.Control.FOnSymbolDrag(
+            FMapLibreView.Control, // Sender: TObject
+            FDragLayerID, // const ALayerID: String
+            FDragSymbolID, // const ASymbolID: String
+            LLatitude, // const ALatitude: Double
+            LLongitude); // Const ALongitude: Double
+      end
+      else if LAction = TJMotionEvent.JavaClass.ACTION_UP then begin
+        // The map does not receive the touches of a draggable symbol, so raise the click from here
+        if (not FDragging) and Assigned(FMapLibreView.Control.FOnSymbolClick) then
+          FMapLibreView.Control.FOnSymbolClick(
+            FMapLibreView.Control, // Sender: TObject;
+            FDragLayerID, // const ALayerID: String;
+            FDragSymbolID); // const ASymbolID: String
+      end;
+    end;
+    Exit(FPointerId >= 0);
+  end;
+
+  //
+  // Look for a draggable symbol under the finger
+  //
+
+  FPointerId := -1;
+
+  if (not Assigned(FMapLibreView.Control.FOnSymbolDrag)) or (FMapLibreView.FMaplibreMap = nil) then Exit;
+  var LStyle := FMapLibreView.FMaplibreMap.getStyle;
+  if LStyle = nil then Exit;
+
+  var LLayers := TJavaObjectArray<JString>.Create(1);
+  Try
+
+    for var LIndex := FMapLibreView.FSymbolLayerIds.Count - 1 downto 0 do begin
+      var LLayerIDStr := FMapLibreView.FSymbolLayerIds[LIndex];
+      var LLayerIDJStr := StringToJString(LLayerIDStr);
+      if LStyle.getLayer(LLayerIDJStr) = nil then Continue;
+
+      LLayers.Items[0] := LLayerIDJStr;
+      var LFeatures := FMapLibreView.FMaplibreMap.queryRenderedFeatures(LPoint, LLayers);
+      if (LFeatures = nil) or (LFeatures.size = 0) then Continue;
+
+      for var I := 0 to LFeatures.size - 1 do begin
+        var LFeature := TJFeature.Wrap(TAndroidHelper.JObjectToID(LFeatures.get(I)));
+        if LFeature = nil then Continue;
+        var LDraggable := LFeature.getBooleanProperty(StringToJString('draggable'));
+        if (LDraggable = nil) or (not LDraggable.booleanValue) then Continue;
+        var LGeometry := LFeature.geometry;
+        if (LGeometry = nil) or (JStringToString(LGeometry.&type) <> 'Point') then Continue;
+        var LSymbolPoint := TJPoint.Wrap((LGeometry as ILocalObject).GetObjectID);
+        var LLatLng := FMapLibreView.FMaplibreMap.getProjection.fromScreenLocation(LPoint);
+        FPointerId := event.getPointerId(0);
+        FDragLayerID := LLayerIDStr;
+        FDragSymbolID := JStringToString(LFeature.getStringProperty(StringToJString('id')));
+        FDragStartPoint := TPointF.Create(LPoint.x, LPoint.y);
+        FDragOffset := TALLatLng.Create(LSymbolPoint.latitude - LLatLng.getLatitude, LSymbolPoint.longitude - LLatLng.getLongitude);
+        FDragging := False;
+        Exit(True);
+      end;
+    end;
+
+  finally
+    AlFreeAndNil(LLayers);
+  end;
+
 end;
 
 {*************************************************************************************************************}
@@ -2985,6 +3132,9 @@ begin
   FOnDidBecomeIdleListener := TOnDidBecomeIdleListener.Create(Self);
   View.AddOnDidBecomeIdleListener(FOnDidBecomeIdleListener);
 
+  FOnTouchListener := TOnTouchListener.Create(Self);
+  View.setOnTouchListener(FOnTouchListener);
+
   FOnCameraMoveStartedListener := TOnCameraMoveStartedListener.Create(Self);
   FOnCameraMoveListener := TOnCameraMoveListener.Create(Self);
   FOnCameraIdleListener := TOnCameraIdleListener.Create(Self);
@@ -3035,6 +3185,9 @@ begin
   //--
   View.removeOnDidBecomeIdleListener(FOnDidBecomeIdleListener);
   ALFreeAndNil(FOnDidBecomeIdleListener);
+  //--
+  View.setOnTouchListener(nil);
+  ALFreeAndNil(FOnTouchListener);
   //--
   ALFreeAndNil(FOnCameraMoveStartedListener);
   ALFreeAndNil(FOnCameraMoveListener);
@@ -4271,6 +4424,11 @@ constructor TALIosMapLibreView.TMapViewDelegate.Create(const AMapLibreView: TALI
 begin
   inherited Create;
   FMapLibreView := AMapLibreView;
+  FDragLayerID := '';
+  FDragSymbolID := '';
+  FDragStartPoint := TPointF.Zero;
+  FDragOffset := TALLatLng.create(ALNullLatLng, ALNullLatLng);
+  FDragging := False;
 end;
 
 {***************************************************************************************}
@@ -4299,14 +4457,16 @@ begin
     for var I := 0 to LFeatures.count - 1 do begin
       var LFeature := TMLNPointFeature.Wrap(LFeatures.objectAtIndex(I));
       if LFeature = nil then Continue;
-      var LSymbolID := LFeature.attributeForKey(StrToNSStr('id'));
-      if LSymbolID = nil then Continue;
+      var LSymbolIDStr: String;
+      var LSymbolIDPt := LFeature.attributeForKey(StrToNSStr('id'));
+      if LSymbolIDPt = nil then LSymbolIDStr := ''
+      else LSymbolIDStr := NSStrToStr(TNSString.Wrap(LSymbolIDPt));
 
       if Assigned(FMapLibreView.Control.FOnSymbolClick) then
         FMapLibreView.Control.FOnSymbolClick(
           FMapLibreView.Control, // Sender: TObject;
           LLayerIDStr, // const ALayerID: String;
-          NSStrToStr(TNSString.Wrap(LSymbolID))); // const ASymbolID: String
+          LSymbolIDStr); // const ASymbolID: String
 
       Exit;
     end;
@@ -4318,6 +4478,88 @@ begin
       FMapLibreView.Control,
       LCoordinate.latitude,
       LCoordinate.longitude);
+  end;
+end;
+
+{*************************************************************************************************************************************************************}
+function TALIosMapLibreView.TMapViewDelegate.gestureRecognizerShouldReceiveTouch(gestureRecognizer: UIGestureRecognizer; shouldReceiveTouch: UITouch): Boolean;
+begin
+  {$IF defined(DEBUG)}
+  ALLog('TALIosMapLibreView.TMapViewDelegate.gestureRecognizerShouldReceiveTouch');
+  {$ENDIF}
+
+  //
+  // Only called for FMapViewSymbolDragLongPressGestureRecognizer. Accept the touch only if there
+  // is a draggable symbol under the finger, and ignore the additional fingers.
+  //
+
+  Result := False;
+
+  var LView := FMapLibreView.View;
+  if (gestureRecognizer.numberOfTouches > 0) or
+     (not Assigned(FMapLibreView.Control.FOnSymbolDrag)) or
+     (LView.style = nil) then Exit;
+  var LPoint := shouldReceiveTouch.locationInView(LView);
+
+  for var LIndex := FMapLibreView.FSymbolLayerIds.Count - 1 downto 0 do begin
+    var LLayerIDStr := FMapLibreView.FSymbolLayerIds[LIndex];
+    var LLayerIDNSStr := StrToNSStr(LLayerIDStr);
+    if LView.style.layerWithIdentifier(LLayerIDNSStr) = nil then Continue;
+
+    var LLayers := TNSSet.Wrap(TNSSet.OCClass.setWithObject(NSObjectToID(LLayerIDNSStr)));
+    var LFeatures := LView.visibleFeaturesAtPoint(LPoint, LLayers);
+    if (LFeatures = nil) or (LFeatures.count = 0) then Continue;
+
+    for var I := 0 to LFeatures.count - 1 do begin
+      var LFeature := TMLNPointFeature.Wrap(LFeatures.objectAtIndex(I));
+      if LFeature = nil then Continue;
+      var LDraggable := LFeature.attributeForKey(StrToNSStr('draggable'));
+      if (LDraggable = nil) or (not TNSNumber.Wrap(LDraggable).boolValue) then Continue;
+      var LCoordinate := FMapLibreView.View.convertPoint(LPoint, FMapLibreView.View);
+      FDragLayerID := FMapLibreView.FSymbolLayerIds[LIndex];
+      var LSymbolIDPt := LFeature.attributeForKey(StrToNSStr('id'));
+      if LSymbolIDPt = nil then FDragSymbolID := ''
+      else FDragSymbolID := NSStrToStr(TNSString.Wrap(LSymbolIDPt));
+      FDragStartPoint := TPointF.Create(LPoint.x, LPoint.y);
+      FDragOffset := TALLatLng.Create(LFeature.coordinate.latitude - LCoordinate.latitude, LFeature.coordinate.longitude - LCoordinate.longitude);
+      FDragging := False;
+      Exit(True);
+    end;
+  end;
+end;
+
+{****************************************************************************************************}
+procedure TALIosMapLibreView.TMapViewDelegate.mapViewSymbolDrag(sender: UILongPressGestureRecognizer);
+begin
+  {$IF defined(DEBUG)}
+  ALLog('TALIosMapLibreView.TMapViewDelegate.mapViewSymbolDrag');
+  {$ENDIF}
+  case sender.state of
+    UIGestureRecognizerStateChanged: begin
+      var LPoint := sender.locationInView(FMapLibreView.View);
+      // Ignore the small movements of the finger, so that a tap is not seen as a drag
+      if (not FDragging) and (TPointF.Create(LPoint.x, LPoint.y).Distance(FDragStartPoint) < 8) then Exit;
+      FDragging := True;
+      var LCoordinate := FMapLibreView.View.convertPoint(LPoint, FMapLibreView.View);
+      var LLatitude: Double := EnsureRange(LCoordinate.latitude + FDragOffset.Latitude, -85.05112878, 85.05112878);
+      var LLongitude: Double := LCoordinate.longitude + FDragOffset.Longitude;
+      LLongitude := LLongitude - 360 * Floor((LLongitude + 180) / 360);
+      if Assigned(FMapLibreView.Control.FOnSymbolDrag) then
+        FMapLibreView.Control.FOnSymbolDrag(
+          FMapLibreView.Control, // Sender: TObject
+          FDragLayerID, // const ALayerID: String
+          FDragSymbolID, // const ASymbolID: String
+          LLatitude, // const ALatitude: Double
+          LLongitude); // Const ALongitude: Double
+    end;
+    UIGestureRecognizerStateEnded: begin
+      // The map does not receive the touches of a draggable symbol, so raise the click from here
+      if (not FDragging) and Assigned(FMapLibreView.Control.FOnSymbolClick) then
+        FMapLibreView.Control.FOnSymbolClick(
+          FMapLibreView.Control, // Sender: TObject
+          FDragLayerID, // const ALayerID: String
+          FDragSymbolID); // const ASymbolID: String
+    end;
   end;
 end;
 
@@ -4553,6 +4795,18 @@ begin
     end;
   end;
 
+  // Recognizer used to drag the symbols. With a minimum press duration of 0 it
+  // begins as soon as the finger touches a draggable symbol, which prevents the
+  // map from being panned. gestureRecognizerShouldReceiveTouch makes it ignore
+  // all the other touches, which are then handled normally by the map.
+  FMapViewSymbolDragLongPressGestureRecognizer := TUILongPressGestureRecognizer.Wrap(
+                                                    TUILongPressGestureRecognizer.Alloc.initWithTarget(
+                                                      FMapViewDelegate.GetObjectID,
+                                                      sel_getUid('mapViewSymbolDrag:')));
+  FMapViewSymbolDragLongPressGestureRecognizer.setMinimumPressDuration(0);
+  FMapViewSymbolDragLongPressGestureRecognizer.setDelegate(FMapViewDelegate.GetObjectID);
+  View.addGestureRecognizer(FMapViewSymbolDragLongPressGestureRecognizer);
+
   FLoadingSpinnerView := nil;
 
   FSymbolLayerIds := TALStringListW.Create;
@@ -4584,6 +4838,11 @@ begin
     FMapViewRotationGestureRecognizer.removeTarget(FMapViewDelegate.GetObjectID, sel_getUid('mapViewRotate:'));
     FMapViewRotationGestureRecognizer := nil;
   end;
+
+  FMapViewSymbolDragLongPressGestureRecognizer.setDelegate(nil);
+  View.removeGestureRecognizer(FMapViewSymbolDragLongPressGestureRecognizer);
+  FMapViewSymbolDragLongPressGestureRecognizer.release;
+  FMapViewSymbolDragLongPressGestureRecognizer := nil;
 
   View.setDelegate(nil);
   ALFreeAndNil(FMapViewDelegate);
@@ -5849,6 +6108,15 @@ begin
                 LJSON.GetChildNode('layerId').Text,
                 LJSON.GetChildNode('id').Text);
           end
+          else if LType = 'symbol-drag' then begin
+            if Assigned(Control.FOnSymbolDrag) then
+              Control.FOnSymbolDrag(
+                Control,
+                LJSON.GetChildNode('layerId').Text,
+                LJSON.GetChildNode('id').Text,
+                LJSON.GetChildNode('latitude').Float,
+                LJSON.GetChildNode('longitude').Float);
+          end
           else if LType = 'compass-click' then begin
             if Assigned(Control.FOnCompassClick) then
               Control.FOnCompassClick(Control);
@@ -6031,6 +6299,35 @@ begin
                   }));
 
                 });
+
+                // Drag of the symbols that have the property "draggable": true.
+                let symbolDrag = null;
+
+                window.map.on('mousedown', function(e) {
+                  const feature = window.map.queryRenderedFeatures(e.point, { layers: window.symbolLayerIds.filter(id => window.map.getLayer(id)) })
+                    .find(f => f.properties.draggable === true);
+                  if (!feature || e.originalEvent.button !== 0) return;
+                  e.preventDefault(); // Do not pan the map
+                  const start = window.map.project(feature.geometry.coordinates);
+                  symbolDrag = {
+                    layerId: feature.layer.id, id: String(feature.properties.id ?? ''),
+                    x: e.point.x, y: e.point.y, offsetX: start.x - e.point.x, offsetY: start.y - e.point.y, dragging: false
+                  };
+                });
+
+                // Listen on window to keep receiving the events outside of the map
+                window.addEventListener('mousemove', function(e) {
+                  if (!symbolDrag) return;
+                  if (!symbolDrag.dragging && Math.hypot(e.clientX - symbolDrag.x, e.clientY - symbolDrag.y) < 4) return;
+                  symbolDrag.dragging = true;
+                  const lngLat = window.map.unproject([e.clientX + symbolDrag.offsetX, e.clientY + symbolDrag.offsetY]).wrap();
+                  window.chrome.webview.postMessage(JSON.stringify({
+                    type: 'symbol-drag', layerId: symbolDrag.layerId, id: symbolDrag.id,
+                    latitude: lngLat.lat, longitude: lngLat.lng
+                  }));
+                });
+
+                window.addEventListener('mouseup', function() { symbolDrag = null; });
 
                 // Move (pan) gestures. Drag events are only fired by user interaction.
                 window.map.on('dragstart', function() {

@@ -18,7 +18,10 @@ uses
 
 type
 
-  {***********************}
+  {*******************}
+  JGeoJson = interface;
+  JGeometry = interface;
+  JPoint = interface;
   JBaseGesture = interface;
   JMultiFingerGesture = interface;
   JProgressiveGesture = interface;
@@ -84,6 +87,56 @@ type
   JMapView_OnDidFinishRenderingMapListener = interface;
   JMapView_OnDidBecomeIdleListener = interface;
   JOnMapReadyCallback = interface;
+
+  {*******************************************}
+  JGeoJsonClass = interface(JSerializableClass)
+    ['{CE06AA8C-5859-4BE6-ACB1-A0FFEA45421B}']
+  end;
+  [JavaSignature('org/maplibre/geojson/GeoJson')]
+  JGeoJson = interface(JSerializable)
+    ['{986C1D8E-CE60-43D2-BA83-99D34F4F6D9D}']
+    //function bbox: JBoundingBox; cdecl;
+    //function toJson: JString; cdecl;
+    function &type: JString; cdecl;
+  end;
+  TJGeoJson = class(TJavaGenericImport<JGeoJsonClass, JGeoJson>) end;
+
+  {***************************************}
+  JGeometryClass = interface(JGeoJsonClass)
+    ['{51670E7C-83D1-4799-B19B-1BE6E429750A}']
+  end;
+  [JavaSignature('org/maplibre/geojson/Geometry')]
+  JGeometry = interface(JGeoJson)
+    ['{2B8FDF8E-F1C1-4CD2-A7AF-9C65A0EA9F09}']
+  end;
+  TJGeometry = class(TJavaGenericImport<JGeometryClass, JGeometry>) end;
+
+  {*******************************************}
+  JPointClass = interface(JObjectClass)
+    ['{AC35CD57-D181-437D-928F-04224B0B921D}']
+    //{class} function fromJson(string_: JString): JPoint; cdecl;
+    //{class} function fromLngLat(d: Double; d1: Double): JPoint; cdecl; overload;
+    //{class} function fromLngLat(d: Double; d1: Double; boundingBox: JBoundingBox): JPoint; cdecl; overload;
+    //{class} function fromLngLat(d: Double; d1: Double; d2: Double): JPoint; cdecl; overload;
+    //{class} function fromLngLat(d: Double; d1: Double; d2: Double; boundingBox: JBoundingBox): JPoint; cdecl; overload;
+    //{class} function typeAdapter(gson: JObject): JObject; cdecl;
+  end;
+  [JavaSignature('org/maplibre/geojson/Point')]
+  JPoint = interface(JObject)
+    ['{359F9020-D18F-4B40-8E03-73F8EA93A2E7}']
+    //function altitude: Double; cdecl;
+    //function bbox: JBoundingBox; cdecl;
+    //function coordinates: JList; cdecl;
+    //function equals(object_: JObject): Boolean; cdecl;
+    //function hasAltitude: Boolean; cdecl;
+    //function hashCode: Integer; cdecl;
+    function latitude: Double; cdecl;
+    function longitude: Double; cdecl;
+    //function toJson: JString; cdecl;
+    //function toString: JString; cdecl;
+    //function &type: JString; cdecl;
+  end;
+  TJPoint = class(TJavaGenericImport<JPointClass, JPoint>) end;
 
   {*****************************************}
   JBaseGestureClass = interface(JObjectClass)
@@ -322,8 +375,8 @@ type
     //procedure addStringProperty(string_: JString; string_1: JString); cdecl;
     //function bbox: JBoundingBox; cdecl;
     //function equals(object_: JObject): Boolean; cdecl;
-    //function geometry: JGeometry; cdecl;
-    //function getBooleanProperty(key: JString): JBoolean; cdecl;
+    function geometry: JGeometry; cdecl;
+    function getBooleanProperty(key: JString): JBoolean; cdecl;
     //function getCharacterProperty(key: JString): JCharacter; cdecl;//Deprecated
     //function getNumberProperty(key: JString): JNumber; cdecl;
     //function getProperty(string_: JString): JObject; cdecl;
@@ -443,7 +496,7 @@ type
   JProjection = interface(JObject)
     ['{9B4FC114-4940-4FD5-823D-C1C151DDEF93}']
     //function calculateZoom(minScale: Single): Double; cdecl;
-    //function fromScreenLocation(point: JPointF): JLatLng; cdecl;
+    function fromScreenLocation(point: JPointF): JLatLng; cdecl;
     //procedure fromScreenLocations(input: TJavaArray<Double>; output: TJavaArray<Double>); cdecl;
     //function getLatLngForProjectedMeters(projectedMeters: JProjectedMeters): JLatLng; cdecl;
     //function getMetersPerPixelAtLatitude(latitude: Double): Double; cdecl;
@@ -2527,6 +2580,9 @@ uses
 {**********************}
 procedure RegisterTypes;
 begin
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JGeoJson', TypeInfo(Alcinoe.AndroidApi.MapLibre.JGeoJson));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JGeometry', TypeInfo(Alcinoe.AndroidApi.MapLibre.JGeometry));
+  TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JPoint', TypeInfo(Alcinoe.AndroidApi.MapLibre.JPoint));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JBaseGesture', TypeInfo(Alcinoe.AndroidApi.MapLibre.JBaseGesture));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JMultiFingerGesture', TypeInfo(Alcinoe.AndroidApi.MapLibre.JMultiFingerGesture));
   TRegTypes.RegisterType('Alcinoe.AndroidApi.MapLibre.JProgressiveGesture', TypeInfo(Alcinoe.AndroidApi.MapLibre.JProgressiveGesture));

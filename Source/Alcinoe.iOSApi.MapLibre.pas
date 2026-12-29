@@ -635,8 +635,8 @@ type
   end;
   MLNPointAnnotation = interface(MLNShape)
     ['{0EAC30D7-B3AF-4144-B5CC-8FE9BF7BEDFD}']
-    //procedure setCoordinate(coordinate: CLLocationCoordinate2D); cdecl;
-    //function coordinate: CLLocationCoordinate2D; cdecl;
+    procedure setCoordinate(coordinate: CLLocationCoordinate2D); cdecl;
+    function coordinate: CLLocationCoordinate2D; cdecl;
   end;
   TMLNPointAnnotation = class(TOCGenericImport<MLNPointAnnotationClass, MLNPointAnnotation>)  end;
 

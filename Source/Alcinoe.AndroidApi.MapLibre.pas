@@ -111,7 +111,7 @@ type
   end;
   TJGeometry = class(TJavaGenericImport<JGeometryClass, JGeometry>) end;
 
-  {*******************************************}
+  {***********************************}
   JPointClass = interface(JObjectClass)
     ['{AC35CD57-D181-437D-928F-04224B0B921D}']
     //{class} function fromJson(string_: JString): JPoint; cdecl;
